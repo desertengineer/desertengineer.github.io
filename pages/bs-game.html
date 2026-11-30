@@ -77,38 +77,38 @@
 <body class="bg-[#0b0f19] text-gray-100 min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-600 selection:text-white">
 
   <!-- Unified Navigation Bar -->
-  <nav
-    class="navbar px-4 md:px-8 py-4 flex flex-wrap items-center justify-between border-b border-gray-800 bg-[#12141f] sticky top-0 z-50 shadow-md">
+    <nav class="navbar px-4 md:px-8 py-4 flex flex-wrap items-center justify-between">
     <a href="../index.html"
-      class="flex items-center gap-3 text-2xl font-bold tracking-wider text-indigo-400 hover:text-indigo-300 transition-colors">
-      <img src="../assets/Bekeirat-Software-120x120.png" alt="Bekeirat Software Logo"
+      class="flex items-center gap-3 text-2xl font-bold tracking-wider text-blue-400 hover:text-blue-300 transition-colors">
+      <img src="../assets/Bekeirat-Software-120x120.png" alt="Bekeirat Software logo"
         class="w-[50px] h-[50px] object-contain rounded-lg bg-white/10"
         onerror="this.src='https://placehold.co/120x120/1e293b/60a5fa?text=BS'">
-      Bekeirat Software
+      <span>Bekeirat Software</span>
     </a>
 
-    <button id="hamburger-btn" class="md:hidden text-white focus:outline-none hover:text-indigo-400 transition-colors"
-      aria-label="Toggle Navigation">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
-      </svg>
+    <button id="hamburger-btn" class="md:hidden text-white focus:outline-none hover:text-blue-400 transition-colors"
+      aria-label="Toggle menu" aria-controls="mobile-menu" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+        </svg>
     </button>
 
     <div class="hidden md:flex space-x-2 items-center">
-      <a href="../index.html" class="nav-btn px-4 py-2 rounded-lg font-medium text-gray-300 hover:bg-indigo-600 hover:text-white transition-all">Home</a>
-      <a href="./about.html" class="nav-btn px-4 py-2 rounded-lg font-medium text-gray-300 hover:bg-indigo-600 hover:text-white transition-all">About Us</a>
-      <a href="./games.html" class="nav-btn px-4 py-2 rounded-lg font-medium text-gray-300 hover:bg-indigo-600 hover:text-white transition-all">Games</a>
-      <a href="./original-games.html" class="nav-btn px-4 py-2 rounded-lg font-bold bg-indigo-600 text-white shadow-md">Original Games</a>
-      <a href="./contact us.html" class="nav-btn px-4 py-2 rounded-lg font-medium text-gray-300 hover:bg-indigo-600 hover:text-white transition-all">Contacts</a>
+      <a href="../index.html" class="nav-btn">Home</a>
+      <a href="./about.html" class="nav-btn">About Us</a>
+      <a href="./games.html" class="nav-btn">Games</a>
+      <a href="./original-games.html" class="nav-btn bg-blue-600 text-white">Original Games</a>
+      <a href="./contact us.html" class="nav-btn">Contacts</a>
     </div>
 
-    <div id="mobile-menu" class="mobile-menu-container hidden md:hidden w-full mt-4 pb-2 border-t border-gray-800">
-      <nav class="flex flex-col space-y-1">
-        <a href="../index.html" class="mobile-btn px-4 py-2.5 text-gray-300 hover:bg-gray-800 rounded-lg">Home</a>
-        <a href="./about.html" class="mobile-btn px-4 py-2.5 text-gray-300 hover:bg-gray-800 rounded-lg">About Us</a>
-        <a href="./games.html" class="mobile-btn px-4 py-2.5 text-gray-300 hover:bg-gray-800 rounded-lg">Games</a>
-        <a href="./original-games.html" class="mobile-btn px-4 py-2.5 text-indigo-400 font-bold bg-gray-800/60 rounded-lg">Original Games</a>
-        <a href="./contact us.html" class="mobile-btn px-4 py-2.5 text-gray-300 hover:bg-gray-800 rounded-lg">Contacts</a>
+    <div id="mobile-menu" class="mobile-menu-container hidden md:hidden mt-4 -mx-4 px-4 pb-2 shadow-inner">
+      <nav class="flex flex-col">
+        <a href="../index.html" class="mobile-btn">Home</a>
+        <a href="./about.html" class="mobile-btn">About Us</a>
+        <a href="./games.html" class="mobile-btn">Games</a>
+        <a href="./original-games.html" class="mobile-btn text-blue-400 font-bold">Original Games</a>
+        <a href="./contact us.html" class="mobile-btn border-none">Contacts</a>
       </nav>
     </div>
   </nav>

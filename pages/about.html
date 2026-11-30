@@ -89,18 +89,17 @@
 
 <body>
 
-    <nav class="navbar px-4 md:px-8 py-4 flex flex-wrap items-center justify-between">
+        <nav class="navbar px-4 md:px-8 py-4 flex flex-wrap items-center justify-between">
         <a href="../index.html"
             class="flex items-center gap-3 text-2xl font-bold tracking-wider text-blue-400 hover:text-blue-300 transition-colors">
-            <img src="../assets/Bekeirat-Software-120x120.png" alt="Bekeirat Software Logo"
+            <img src="../assets/Bekeirat-Software-120x120.png" alt="Bekeirat Software logo"
                 class="w-[50px] h-[50px] object-contain rounded-lg bg-white/10"
                 onerror="this.src='https://placehold.co/120x120/1e293b/60a5fa?text=BS'">
-            Bekeirat Software
+            <span>Bekeirat Software</span>
         </a>
 
-        <button id="hamburger-btn"
-            class="md:hidden text-white focus:outline-none hover:text-blue-400 transition-colors"
-            aria-label="Toggle Menu">
+        <button id="hamburger-btn" class="md:hidden text-white focus:outline-none hover:text-blue-400 transition-colors"
+            aria-label="Toggle menu" aria-controls="mobile-menu" aria-expanded="false">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
@@ -109,17 +108,19 @@
 
         <div class="hidden md:flex space-x-2 items-center">
             <a href="../index.html" class="nav-btn">Home</a>
-            <a href="./about.html" class="nav-btn">About Us</a>
+            <a href="./about.html" class="nav-btn bg-blue-600 text-white">About Us</a>
             <a href="./games.html" class="nav-btn">Games</a>
+            <a href="./original-games.html" class="nav-btn">Original Games</a>
             <a href="./contact us.html" class="nav-btn">Contacts</a>
         </div>
 
         <div id="mobile-menu" class="mobile-menu-container hidden md:hidden mt-4 -mx-4 px-4 pb-2 shadow-inner">
             <nav class="flex flex-col">
                 <a href="../index.html" class="mobile-btn">Home</a>
-                <a href="./about.html" class="mobile-btn">About Us</a>
+                <a href="./about.html" class="mobile-btn text-blue-400 font-bold">About Us</a>
                 <a href="./games.html" class="mobile-btn">Games</a>
-                <a href="./contact us.html" class="mobile-btn">Contacts</a>
+                <a href="./original-games.html" class="mobile-btn">Original Games</a>
+                <a href="./contact us.html" class="mobile-btn border-none">Contacts</a>
             </nav>
         </div>
     </nav>
