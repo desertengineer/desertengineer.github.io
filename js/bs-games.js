@@ -1,7 +1,7 @@
 /*
  * bs-games.js — In-house (Bekeirat Software) games module.
  * Loads data/BS_Games.json and powers:
- *   - Homepage carousel        (#original-games-carousel on index.html)
+ *   - Homepage daily spotlight (#hero-spotlight on index.html)
  *   - Collection filtered grid (#bs-games-grid on pages/original-games.html)
  *   - Dynamic details page     (?id=BS### on pages/bs-game.html)
  *   - Live-play popup with maximize (all pages, via [data-bs-play] buttons)
@@ -104,35 +104,75 @@
         return games.find(g => String(g.id) === String(id) || normalizeKey(g.slug) === normalizeKey(id));
     }
 
-    /* ---------- Card builders ---------- */
+    /* ---------- Homepage daily spotlight ---------- */
 
-    function carouselCard(game) {
-        const img = resolvePath(game.thumbnail);
-        const badge = game.featured
-            ? '<span class="absolute top-3 left-3 text-[10px] font-extrabold px-2.5 py-1 rounded-md bg-indigo-600 text-white uppercase shadow-md">Original Game</span>'
-            : '<span class="absolute top-3 left-3 text-[10px] font-extrabold px-2.5 py-1 rounded-md bg-slate-800/90 text-indigo-300 border border-indigo-500/40 uppercase">Bekeirat Original</span>';
-        const playBadge = game.playOnline
-            ? '<span class="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-lg"><i class="fa-solid fa-play text-[10px]"></i></span>'
-            : '';
-        return `
-            <article class="flex-none w-[320px] sm:w-[360px] bg-slate-900/90 rounded-2xl overflow-hidden border border-slate-800 hover:border-indigo-500/60 transition-all shadow-xl group">
-                <a href="${escapeHtml(detailUrl(game.id))}" class="block">
-                    <div class="relative aspect-video overflow-hidden bg-slate-950">
-                        <img src="${escapeHtml(img)}" alt="${escapeHtml(game.title)}" loading="lazy" decoding="async"
-                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            onerror="this.src='${siteRoot()}assets/gamepad.svg'">
-                        ${badge}
-                        ${playBadge}
-                    </div>
-                    <div class="p-5">
-                        <h3 class="text-lg font-bold text-white group-hover:text-indigo-300 transition-colors">${escapeHtml(game.title)}</h3>
-                        <p class="text-sm text-gray-400 mt-2">${escapeHtml(game.shortDescription)}</p>
-                        <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-indigo-300 group-hover:text-indigo-200 transition-colors">
-                            View Game <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
-                        </span>
-                    </div>
-                </a>
-            </article>`;
+    function dayOfYear(date) {
+        const start = new Date(date.getFullYear(), 0, 0);
+        return Math.floor((date - start) / 86400000);
+    }
+
+    async function renderHomepageSpotlight() {
+        const root = document.getElementById('hero-spotlight');
+        if (!root) return;
+        const games = await load();
+        if (!games.length) return;
+
+        // Deterministic day-sequenced pick; re-indexes automatically whenever
+        // the source JSON grows, shrinks, or is reordered.
+        const featured = games[dayOfYear(new Date()) % games.length];
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const dayName = dayNames[new Date().getDay()];
+
+        const heroTitle = document.getElementById('hero-title');
+        const heroDescription = document.getElementById('hero-description');
+        const heroImage = document.getElementById('hero-image');
+        const heroPlayBtn = document.getElementById('hero-play-btn');
+        const heroCategoryBadge = document.getElementById('hero-category-badge');
+        const heroTagsBadge = document.getElementById('hero-tags-badge');
+        const heroBadge = document.getElementById('hero-badge');
+
+        if (heroTitle) {
+            heroTitle.textContent = featured.title;
+            heroTitle.classList.remove('animate-pulse');
+        }
+
+        if (heroDescription) {
+            const desc = Array.isArray(featured.description)
+                ? featured.description[0]
+                : featured.description;
+            heroDescription.textContent = desc || featured.shortDescription ||
+                `Play ${featured.title} by Bekeirat Software.`;
+        }
+
+        if (heroImage) {
+            heroImage.src = resolvePath(featured.banner || featured.thumbnail);
+            heroImage.alt = featured.title;
+            heroImage.onerror = function () {
+                this.src = resolvePath('assets/gamepad.svg');
+            };
+        }
+
+        if (heroPlayBtn) {
+            heroPlayBtn.href = detailUrl(featured.id);
+        }
+
+        if (heroCategoryBadge) {
+            const genre = featured.genre || featured.category || 'Original';
+            heroCategoryBadge.textContent = genre.toUpperCase() + ' GAME';
+        }
+
+        if (heroTagsBadge) {
+            const tags = (Array.isArray(featured.tags) && featured.tags.length > 0)
+                ? featured.tags.slice(0, 2)
+                : [featured.category || 'Bekeirat', 'Original'];
+            heroTagsBadge.innerHTML = tags.map(t =>
+                '<a href="' + siteRoot() + 'pages/original-games.html" class="hover:text-blue-400 transition-colors z-30 cursor-pointer relative">#' + escapeHtml(String(t).replace(/\s+/g, '')) + '</a>'
+            ).join(' ');
+        }
+
+        if (heroBadge) {
+            heroBadge.innerHTML = '<i class="fa-solid fa-fire text-amber-400"></i> ' + escapeHtml(dayName) + '\'s Bekeirat Spotlight';
+        }
     }
 
     function gridCard(game) {
@@ -155,20 +195,6 @@
                     </div>
                 </div>
             </article>`;
-    }
-
-    /* ---------- Homepage carousel ---------- */
-
-    async function renderCarousel() {
-        const container = document.getElementById('original-games-carousel');
-        if (!container) return;
-        const games = await load();
-        const sorted = [...games].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-        if (!sorted.length) {
-            container.innerHTML = '<p class="text-gray-400 text-sm py-8">Our in-house games are coming soon.</p>';
-            return;
-        }
-        container.innerHTML = sorted.map(carouselCard).join('');
     }
 
     /* ---------- Collection page (filtered grid) ---------- */
@@ -568,7 +594,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         bindPlayPopup();
-        if (document.getElementById('original-games-carousel')) renderCarousel();
+        if (document.getElementById('hero-spotlight')) renderHomepageSpotlight();
         if (document.getElementById('bs-games-grid')) renderCollectionGrid();
         if (document.getElementById('bs-game-detail')) renderDetailPage();
     });

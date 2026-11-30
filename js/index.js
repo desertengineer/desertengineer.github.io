@@ -139,8 +139,6 @@ async function loadHomepageData() {
 }
 
 function renderHomepageSections() {
-    renderHeroSection();
-
     const trending = globalCatalog.filter(g => hasClass(g, 'Hot'));
     renderCarousel('trending-carousel', trending.length > 0 ? trending.slice(0, 12) : globalCatalog.slice(0, 12), '🔥 HOT');
     if (trending.length > 0) setupCarouselAutoScroll('trending-carousel', 3200);
@@ -158,68 +156,6 @@ function renderHomepageSections() {
     const topRated = globalCatalog.filter(g => hasClass(g, 'Top') || hasClass(g, 'Most Popular'));
     renderCarousel('toprated-carousel', topRated.length > 0 ? topRated.slice(0, 12) : globalCatalog.slice(5, 17), '🏆 TOP', true);
     if (topRated.length > 0) setupCarouselAutoScroll('toprated-carousel', 4000);
-}
-
-function renderHeroSection() {
-    if (!globalCatalog || globalCatalog.length === 0) return;
-
-    const hotOrTopGames = globalCatalog.filter(g => hasClass(g, 'Hot') || hasClass(g, 'Top'));
-    const candidates = hotOrTopGames.length > 0 ? hotOrTopGames : globalCatalog;
-    const featured = candidates[Math.floor(Math.random() * candidates.length)];
-
-    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const currentDayName = dayNames[new Date().getDay()];
-
-    const heroTitle = document.getElementById('hero-title');
-    const heroDescription = document.getElementById('hero-description');
-    const heroImage = document.getElementById('hero-image');
-    const heroPlayBtn = document.getElementById('hero-play-btn');
-    const heroCategoryBadge = document.getElementById('hero-category-badge');
-    const heroTagsBadge = document.getElementById('hero-tags-badge');
-    const heroBadge = document.getElementById('hero-badge');
-
-    if (heroTitle) {
-        heroTitle.textContent = featured.title;
-        heroTitle.classList.remove('animate-pulse');
-    }
-
-    if (heroDescription) {
-        heroDescription.textContent = featured.description ||
-            `Experience ${featured.title} today! Play this top-rated ${featured.category || 'arcade'} game directly in your browser with instant load times.`;
-    }
-
-    if (heroImage) {
-        heroImage.src = featured.thumb;
-        heroImage.alt = featured.title;
-        heroImage.onerror = function () {
-            this.src = 'https://placehold.co/800x450/1e293b/60a5fa?text=Bekeirat+Software';
-        };
-    }
-
-    if (heroPlayBtn) {
-        heroPlayBtn.href = featured.url;
-        heroPlayBtn.onclick = () => {
-            safeSetItem('current_game_data', featured);
-        };
-    }
-
-    if (heroCategoryBadge) {
-        heroCategoryBadge.textContent = featured.category ? (featured.category.toUpperCase() + ' GAME') : 'HTML5 GAME';
-    }
-
-    if (heroTagsBadge) {
-        const tags = featured.tags && featured.tags.length > 0
-            ? featured.tags.slice(0, 2)
-            : [featured.category || 'Featured', 'BrowserGame'];
-
-        heroTagsBadge.innerHTML = tags.map(t =>
-            '<a href="./pages/games.html" class="hover:text-blue-400 transition-colors z-30 cursor-pointer relative">#' + (String(t).replace(/\\s+/g, '')) + '</a>'
-        ).join(' ');
-    }
-
-    if (heroBadge) {
-        heroBadge.innerHTML = '<i class=\"fa-solid fa-fire text-amber-400\"></i> ' + currentDayName + '\'s Featured Pick';
-    }
 }
 
 function scrollCarousel(carouselId, distance) {
