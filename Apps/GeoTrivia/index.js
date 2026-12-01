@@ -2,40 +2,71 @@
   'use strict';
 
   const REPO_BASE = 'https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main';
-  const INITIAL_SCORE = 50;
+  const INITIAL_SCORE = 0;
 
+  /* ============================================================================
+   * COLORED DIMENSION / MISSION ICONS (SVG)
+   * ========================================================================== */
+  const MISSION_DIMENSION_ICONS = {
+    m1: {
+      dimClass: 'dim-1',
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2">
+        <polygon points="5 3 19 12 5 21 5 3" fill="rgba(255,255,255,0.28)"></polygon>
+      </svg>`
+    },
+    m2: {
+      dimClass: 'dim-2',
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fef9c3" stroke-width="2.2">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="rgba(254,249,195,0.32)"></polygon>
+      </svg>`
+    },
+    m3: {
+      dimClass: 'dim-3',
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f3e8ff" stroke-width="2.2">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+        <path d="M4 22h16"></path>
+        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" fill="rgba(243,232,255,0.25)"></path>
+      </svg>`
+    },
+    m4: {
+      dimClass: 'dim-4',
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ecfdf5" stroke-width="2.2">
+        <circle cx="12" cy="12" r="10" fill="rgba(236,253,245,0.2)"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      </svg>`
+    },
+    m5: {
+      dimClass: 'dim-5',
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fdf2f8" stroke-width="2.2">
+        <polygon points="12 2 22 8.5 12 15 2 8.5 12 2" fill="rgba(253,242,248,0.28)"></polygon>
+        <polyline points="2 15.5 12 22 22 15.5"></polyline>
+      </svg>`
+    },
+    m6: {
+      dimClass: 'dim-6',
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fefce8" stroke-width="2.2">
+        <circle cx="12" cy="12" r="9" fill="rgba(254,252,232,0.22)"></circle>
+        <circle cx="12" cy="12" r="4"></circle>
+        <line x1="12" y1="1" x2="12" y2="5"></line>
+        <line x1="12" y1="19" x2="12" y2="23"></line>
+      </svg>`
+    }
+  };
+
+  /* ============================================================================
+   * ADVERTISER PLACEHOLDER CONFIGURATION
+   * ========================================================================== */
   const AD_CONFIG = {
     bypassQuestionAd: {
       placementId: 'PLACEHOLDER_TV_BYPASS_PLACEMENT_ID',
       provider: 'PLACEHOLDER_AD_PROVIDER',
       rewarded: true,
       pointDeltaOnBypass: 0
-    },
-    topUpScoreAd: {
-      placementId: 'PLACEHOLDER_TV_TOPUP_PLACEMENT_ID',
-      provider: 'PLACEHOLDER_AD_PROVIDER',
-      rewarded: true,
-      topUpPoints: 150
-    },
-    bottomBannerAd: {
-      placementId: 'PLACEHOLDER_BOTTOM_BANNER_PLACEMENT_ID',
-      provider: 'PLACEHOLDER_AD_PROVIDER',
-      enabled: true,
-      excludeHomeScreen: true
     }
-  };
-
-  const WEEKLY_REWARD_POOL = {
-    topPoolSize: 5,
-    periodLabel: 'Weekly Top 5 Pool',
-    awards: [
-      { id: 'aw1', name: 'Global Book & Media Card', minScore: 500, tier: 'Top 5 Pool' },
-      { id: 'aw2', name: 'Digital Game Store Voucher', minScore: 900, tier: 'Top 5 Pool' },
-      { id: 'aw3', name: 'Travel & Map Gear Pass', minScore: 1300, tier: 'Top 5 Pool' },
-      { id: 'aw4', name: 'Streaming & Audio Card', minScore: 1700, tier: 'Top 5 Pool' },
-      { id: 'aw5', name: 'Tech & Accessories Card', minScore: 2200, tier: 'Top 5 Pool' },
-      { id: 'aw6', name: 'Grand Explorer Gift Card', minScore: 2800, tier: 'Top 5 Pool' }
-    ]
   };
 
   function triggerAdPlaceholder(adSpec, onComplete) {
@@ -48,20 +79,16 @@
     }
   }
 
-  function syncBottomBannerForScreen(screenId) {
-    const slot = document.getElementById('bottom-banner-ad-slot');
-    const placementText = document.getElementById('banner-ad-placement-text');
-    if (!slot) return;
-
-    const shouldShow =
-      AD_CONFIG.bottomBannerAd.enabled &&
-      !(AD_CONFIG.bottomBannerAd.excludeHomeScreen && screenId === 'screen-home');
-
-    slot.classList.toggle('hidden', !shouldShow);
-    if (shouldShow && placementText) {
-      placementText.textContent = `${AD_CONFIG.bottomBannerAd.provider} • ${AD_CONFIG.bottomBannerAd.placementId}`;
-    }
-  }
+  /* ============================================================================
+   * LEVEL PACKS CONFIGURATION (10 PACKS: #1 UNLOCKED, #2=500, +500 PER PACK)
+   * ========================================================================== */
+  const LEVEL_PACKS = Array.from({ length: 10 }, (_, idx) => {
+    const packNum = idx + 1;
+    return {
+      id: packNum,
+      requiredScore: packNum === 1 ? 0 : (packNum - 1) * 500
+    };
+  });
 
   function getLevelCompletionBonus(level) {
     const clamped = Math.max(1, Math.min(10, Number(level) || 1));
@@ -83,13 +110,13 @@
     directories: {
       app: 'Geography_Trivia_App',
       appAssets: 'Geography_Trivia_App/assets',
+      bonusGamesIcons: 'Geography_Trivia_App/BonusGamesIcons',
       commons: 'Commons',
       audio: 'Commons/Audio',
       backgrounds: 'Commons/Backgrounds',
       langFlags: 'Commons/LangFlags',
       achievements: 'Commons/Achievements',
-      bonusGamesIcons: 'Commons/BonusGamesIcons',
-      missionsIcons: 'Commons/MissionsIcons',
+      levelPacksIcons: 'Commons/LevelPacksIcons',
       topics: 'Topics'
     },
     assets: {
@@ -108,7 +135,7 @@
       ambientMute: 'Ambient Music',
       sfxVolume: 'SFX Volume',
       ambientVolume: 'Ambient Volume',
-      aboutUs: 'About Us',
+      ourGames: 'Our Games',
       privacyPolicy: 'Privacy Policy',
       selectLanguage: 'Select Language',
       notifications: 'NOTIFICATIONS',
@@ -119,16 +146,15 @@
       footer: 'Bekeirat Software - 2026',
       home: 'HOME',
       backToPlay: 'PLAY',
-      level: 'Level',
+      level: 'LEVEL',
       score: 'SCORE',
       loadingQuiz: 'Loading Trivia Data...',
       defaultPrompt: 'Identify this geography feature:',
       tvBypass: 'SKIP',
-      tvTopUp: '+PTS',
-      achievementsTitle: 'ACHIEVEMENTS',
-      trophiesEarned: 'TROPHIES',
-      bonusEarned: 'LEVEL BONUS',
-      rewardAwards: 'REWARD AWARDS',
+      levelPacksTitle: 'LEVEL PACKS',
+      packLabel: 'Level Pack',
+      unlockedLabel: 'Unlocked • Tap to Open',
+      collectToUnlock: 'Collect {score} pts to unlock',
       missionGo: 'GO',
       missionDone: 'DONE',
       statusCompleted: 'Completed',
@@ -143,7 +169,7 @@
       ambientMute: 'Música Ambiental',
       sfxVolume: 'Volumen SFX',
       ambientVolume: 'Volumen Ambiental',
-      aboutUs: 'Sobre Nosotros',
+      ourGames: 'Nuestros Juegos',
       privacyPolicy: 'Política de Privacidad',
       selectLanguage: 'Seleccionar Idioma',
       notifications: 'NOTIFICACIONES',
@@ -154,16 +180,15 @@
       footer: 'Bekeirat Software - 2026',
       home: 'INICIO',
       backToPlay: 'JUGAR',
-      level: 'Nivel',
+      level: 'NIVEL',
       score: 'PUNTOS',
       loadingQuiz: 'Cargando preguntas...',
       defaultPrompt: 'Identifica este elemento geográfico:',
       tvBypass: 'OMITIR',
-      tvTopUp: '+PTS',
-      achievementsTitle: 'LOGROS',
-      trophiesEarned: 'TROFEOS',
-      bonusEarned: 'BONO NIVEL',
-      rewardAwards: 'PREMIOS',
+      levelPacksTitle: 'PAQUETES DE NIVEL',
+      packLabel: 'Paquete',
+      unlockedLabel: 'Desbloqueado • Toca para abrir',
+      collectToUnlock: 'Reúne {score} pts para desbloquear',
       missionGo: 'IR',
       missionDone: 'HECHO',
       statusCompleted: 'Completada',
@@ -178,7 +203,7 @@
       ambientMute: 'Musique Ambiante',
       sfxVolume: 'Volume SFX',
       ambientVolume: 'Volume Ambiant',
-      aboutUs: 'À Propos',
+      ourGames: 'Nos Jeux',
       privacyPolicy: 'Politique de Confidentialité',
       selectLanguage: 'Choisir la Langue',
       notifications: 'NOTIFICATIONS',
@@ -189,16 +214,15 @@
       footer: 'Bekeirat Software - 2026',
       home: 'ACCUEIL',
       backToPlay: 'JOUER',
-      level: 'Niveau',
+      level: 'NIVEAU',
       score: 'SCORE',
       loadingQuiz: 'Chargement des données...',
       defaultPrompt: 'Identifiez ce lieu géographique :',
       tvBypass: 'PASSER',
-      tvTopUp: '+PTS',
-      achievementsTitle: 'SUCCÈS',
-      trophiesEarned: 'TROPHÉES',
-      bonusEarned: 'BONUS NIVEAU',
-      rewardAwards: 'RÉCOMPENSES',
+      levelPacksTitle: 'PACKS DE NIVEAU',
+      packLabel: 'Pack Niveau',
+      unlockedLabel: 'Débloqué • Appuyez pour ouvrir',
+      collectToUnlock: 'Collectez {score} pts pour débloquer',
       missionGo: 'ALLER',
       missionDone: 'TERMINÉ',
       statusCompleted: 'Terminée',
@@ -213,7 +237,7 @@
       ambientMute: 'الموسيقى الخلفية',
       sfxVolume: 'مستوى المؤثرات',
       ambientVolume: 'مستوى الموسيقى',
-      aboutUs: 'من نحن',
+      ourGames: 'ألعابنا',
       privacyPolicy: 'سياسة الخصوصية',
       selectLanguage: 'اختر اللغة',
       notifications: 'الإشعارات',
@@ -229,11 +253,10 @@
       loadingQuiz: 'جارٍ تحميل الأسئلة...',
       defaultPrompt: 'حدد هذا المعلم الجغرافي:',
       tvBypass: 'تخطٍ',
-      tvTopUp: '+نقاط',
-      achievementsTitle: 'الإنجازات',
-      trophiesEarned: 'الكؤوس',
-      bonusEarned: 'مكافأة المستوى',
-      rewardAwards: 'الجوائز',
+      levelPacksTitle: 'حزم المستويات',
+      packLabel: 'حزمة المستوى',
+      unlockedLabel: 'مفتوحة • اضغط للفتح',
+      collectToUnlock: 'اجمع {score} نقطة للفتح',
       missionGo: 'ابدأ',
       missionDone: 'مكتمل',
       statusCompleted: 'مكتملة',
@@ -246,8 +269,9 @@
   let appConfig = structuredClone(DEFAULT_APP_JSON);
   let stringsTable = structuredClone(DEFAULT_STRINGS);
   let activeLang = 'En';
+  let activePackNumber = 1;
 
-  const STORAGE_KEY = 'DraftbitDeviceVariables_GeoTrivia_v8';
+  const STORAGE_KEY = 'DraftbitDeviceVariables_GeoTrivia_v9';
 
   const DEFAULT_DEVICE_VARS = {
     currentLevel: 1,
@@ -261,12 +285,12 @@
     ambientMuted: false,
     ambientVolume: 45,
     missions: [
-      { id: 'm1', titleKey: 'play', completed: false },
-      { id: 'm2', titleKey: 'bonusGames', completed: false },
-      { id: 'm3', titleKey: 'leaderboard', completed: false },
-      { id: 'm4', titleKey: 'selectLanguage', completed: false },
-      { id: 'm5', titleKey: 'level', completed: false },
-      { id: 'm6', titleKey: 'score', completed: false }
+      { id: 'm1', titleKey: 'play', reward: 10, completed: false },
+      { id: 'm2', titleKey: 'bonusGames', reward: 15, completed: false },
+      { id: 'm3', titleKey: 'leaderboard', reward: 20, completed: false },
+      { id: 'm4', titleKey: 'selectLanguage', reward: 25, completed: false },
+      { id: 'm5', titleKey: 'level', reward: 40, completed: false },
+      { id: 'm6', titleKey: 'score', reward: 50, completed: false }
     ],
     leaderboard: [
       { name: 'AtlasMaster', score: 1200, level: 6, isPlayer: false },
@@ -282,7 +306,17 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(DEFAULT_DEVICE_VARS);
-      return { ...structuredClone(DEFAULT_DEVICE_VARS), ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(DEFAULT_DEVICE_VARS),
+        ...parsed,
+        missions: DEFAULT_DEVICE_VARS.missions.map((defM) => {
+          const savedM = Array.isArray(parsed.missions)
+            ? parsed.missions.find((item) => item.id === defM.id)
+            : null;
+          return savedM ? { ...defM, completed: Boolean(savedM.completed) } : defM;
+        })
+      };
     } catch {
       return structuredClone(DEFAULT_DEVICE_VARS);
     }
@@ -334,70 +368,71 @@
     return encodeURIComponent(seg);
   }
 
-  function getAppFileUrl(fileName) {
-    const appDir = appConfig.directories?.app || 'Geography_Trivia_App';
-    const segments = appDir.split('/').filter(Boolean).map(encodeSeg).join('/');
-    return `${REPO_BASE}/${segments}/${encodeSeg(fileName)}`;
-  }
-
-  function getBonusGameIconUrl(imageField, index = 0) {
-    const fallbackFile = `MyGame${index + 1}.jpg`;
-    const candidate = imageField || fallbackFile;
-    if (/^https?:\/\//i.test(candidate) || candidate.startsWith('./') || candidate.startsWith('/') || candidate.startsWith('data:')) {
-      return candidate;
-    }
-    const iconsDir = appConfig.directories?.bonusGamesIcons || 'Commons/BonusGamesIcons';
-    const segments = iconsDir.split('/').filter(Boolean).map(encodeSeg).join('/');
-    return `${REPO_BASE}/${segments}/${encodeSeg(candidate)}`;
-  }
-
-  function getMissionIconUrl(imageField, index = 0) {
-    const fallbackFile = `mission_${index + 1}.png`;
-    const candidate = imageField || fallbackFile;
-    if (/^https?:\/\//i.test(candidate) || candidate.startsWith('./') || candidate.startsWith('/') || candidate.startsWith('data:')) {
-      return candidate;
-    }
-    const iconsDir = appConfig.directories?.missionsIcons || 'Commons/MissionsIcons';
-    const segments = iconsDir.split('/').filter(Boolean).map(encodeSeg).join('/');
-    return `${REPO_BASE}/${segments}/${encodeSeg(candidate)}`;
-  }
-
-  function resolveLocalizedField(val, lang = activeLang, fallback = '') {
-    if (!val) return fallback;
-    if (typeof val === 'string') return val;
-    return val[lang] || val.En || Object.values(val).find((v) => Boolean(v)) || fallback;
+  function encodePathSegments(pathStr) {
+    return String(pathStr || '')
+      .split('/')
+      .filter(Boolean)
+      .map(encodeSeg)
+      .join('/');
   }
 
   function getCommonsAudioUrl(fileName) {
     const audioDir = appConfig.directories?.audio || 'Commons/Audio';
-    const segments = audioDir.split('/').filter(Boolean).map(encodeSeg).join('/');
-    return `${REPO_BASE}/${segments}/${encodeSeg(fileName || 'ambient1.mp3')}`;
+    return `${REPO_BASE}/${encodePathSegments(audioDir)}/${encodeSeg(fileName || 'ambient1.mp3')}`;
   }
 
-  function getAchievementUrl(levelNum, ext = 'png') {
-    const achDir = appConfig.directories?.achievements || 'Commons/Achievements';
-    const segments = achDir.split('/').filter(Boolean).map(encodeSeg).join('/');
-    return `${REPO_BASE}/${segments}/${encodeSeg(`level_${levelNum}.${ext}`)}`;
+  function getLevelPackIconUrl(packNum, ext = 'png') {
+    const iconsDir = appConfig.directories?.levelPacksIcons || 'Commons/LevelPacksIcons';
+    return `${REPO_BASE}/${encodePathSegments(iconsDir)}/${encodeSeg(`LevelPack_${packNum}.${ext}`)}`;
   }
 
   function getLangFlagUrl(langCode) {
     const meta = LANGUAGE_META[langCode] || LANGUAGE_META.En;
-    return `${REPO_BASE}/${appConfig.directories.langFlags}/${encodeSeg(meta.flagFile)}`;
+    return `${REPO_BASE}/${encodePathSegments(appConfig.directories.langFlags)}/${encodeSeg(meta.flagFile)}`;
   }
 
   function getTopicBgUrl(topic) {
-    return `${REPO_BASE}/${appConfig.directories.topics}/${topic}/${encodeSeg(`${topic}_bg.png`)}`;
+    return `${REPO_BASE}/${encodePathSegments(appConfig.directories.topics)}/${encodeSeg(topic)}/${encodeSeg(`${topic}_bg.png`)}`;
   }
 
   function getTopicDataUrl(topic, langCode) {
     const fileName = `${langCode}${capitalizeTopic(topic)}Data.json`;
-    return `${REPO_BASE}/${appConfig.directories.topics}/${topic}/${encodeSeg(fileName)}`;
+    return `${REPO_BASE}/${encodePathSegments(appConfig.directories.topics)}/${encodeSeg(topic)}/${encodeSeg(fileName)}`;
   }
 
   function resolveTopicImageUrl(topic, imageField) {
     if (!imageField) return '';
     if (imageField.startsWith('http') || imageField.startsWith('data:')) return imageField;
-    return `${REPO_BASE}/${appConfig.directories.topics}/${topic}/${topic}_images/${encodeSeg(imageField)}`;
+    return `${REPO_BASE}/${encodePathSegments(appConfig.directories.topics)}/${encodeSeg(topic)}/${encodeSeg(`${topic}_images`)}/${encodeSeg(imageField)}`;
+  }
+
+  function resolveLocalizedText(val, lang = activeLang, fallback = '') {
+    if (val === undefined || val === null) return fallback;
+    if (typeof val === 'string' || typeof val === 'number') return String(val);
+    if (typeof val === 'object') {
+      return val[lang] || val[lang.toLowerCase()] || val[capitalizeTopic(lang)] || val.En || Object.values(val)[0] || fallback;
+    }
+    return fallback;
+  }
+
+  function resolveMediaAssetUrl(imagePath, defaultSubdir = 'BonusGamesIcons') {
+    if (!imagePath) return '';
+    const trimmed = String(imagePath).trim();
+    if (
+      /^https?:\/\//i.test(trimmed) ||
+      trimmed.startsWith('./') ||
+      trimmed.startsWith('../') ||
+      trimmed.startsWith('/') ||
+      trimmed.startsWith('data:')
+    ) {
+      return trimmed;
+    }
+    const appDir = appConfig.directories?.app || 'Geography_Trivia_App';
+    const configuredDir =
+      defaultSubdir === 'BonusGamesIcons'
+        ? appConfig.directories?.bonusGamesIcons || `${appDir}/BonusGamesIcons`
+        : appConfig.directories?.appAssets || `${appDir}/assets`;
+    return `${REPO_BASE}/${encodePathSegments(configuredDir)}/${encodePathSegments(trimmed)}`;
   }
 
   /* ============================================================================
@@ -463,7 +498,7 @@
     const cached = preloadedImgMap.get(url);
     const decodedImg = cached ? await cached.ready : await acquireDecodedImage(url);
 
-    const activeImg = document.getElementById('question-image');
+    let activeImg = document.getElementById('question-image');
     if (decodedImg && decodedImg.naturalWidth > 0) {
       const clone = decodedImg.cloneNode(true);
       clone.id = 'question-image';
@@ -521,7 +556,7 @@
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
-      const res = await fetch(url, { signal: controller.signal, cache: 'force-cache' });
+      const res = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
       clearTimeout(timer);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.json();
@@ -531,18 +566,31 @@
   }
 
   /* ============================================================================
-   * AUDIO ENGINE & AUTOPLAY UNLOCK
+   * AUDIO ENGINE WITH FIRST-GESTURE AUTOPLAY UNLOCK
    * ========================================================================== */
   const ambientAudio = new Audio();
   ambientAudio.loop = true;
   let sfxCtx = null;
+
+  function setupAmbientAutoplayUnlock() {
+    const unlock = () => {
+      if (!DeviceVars.ambientMuted && ambientAudio.src && ambientAudio.paused) {
+        ambientAudio.play().then(() => {
+          window.removeEventListener('pointerdown', unlock);
+          window.removeEventListener('keydown', unlock);
+        }).catch(() => {});
+      }
+    };
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
+  }
 
   function applyAudioSettings() {
     ambientAudio.muted = DeviceVars.ambientMuted;
     ambientAudio.volume = Math.max(0, Math.min(1, DeviceVars.ambientVolume / 100));
 
     if (!DeviceVars.ambientMuted && ambientAudio.src) {
-      ambientAudio.play().catch(() => { });
+      ambientAudio.play().catch(() => {});
     } else {
       ambientAudio.pause();
     }
@@ -556,19 +604,6 @@
     document.getElementById('ambient-mute-btn').classList.toggle('muted', DeviceVars.ambientMuted);
     document.getElementById('ambient-volume-slider').value = DeviceVars.ambientVolume;
     document.getElementById('ambient-volume-val').textContent = `${DeviceVars.ambientVolume}%`;
-  }
-
-  function setupAmbientAutoplayUnlock() {
-    const unlock = () => {
-      if (!DeviceVars.ambientMuted && ambientAudio.src && ambientAudio.paused) {
-        ambientAudio.play().then(() => {
-          window.removeEventListener('pointerdown', unlock);
-          window.removeEventListener('keydown', unlock);
-        }).catch(() => { });
-      }
-    };
-    window.addEventListener('pointerdown', unlock);
-    window.addEventListener('keydown', unlock);
   }
 
   function playSfx(freq = 520, type = 'sine', duration = 0.12) {
@@ -619,12 +654,14 @@
     flagImg.src = getLangFlagUrl(activeLang);
     document.getElementById('active-lang-code').textContent = activeLang.toUpperCase();
 
+    renderMissionsScreen();
+    renderLevelPacksScreen();
     if (!document.getElementById('screen-bonus').classList.contains('hidden')) {
       initBonusScreen();
     }
-    renderMissionsScreen();
-    renderAchievementsScreen();
-    renderRewardsScreen();
+    if (!document.getElementById('screen-pack-games').classList.contains('hidden')) {
+      initPackGamesScreen(activePackNumber);
+    }
     if (!document.getElementById('screen-play').classList.contains('hidden')) {
       renderQuestion();
     }
@@ -757,10 +794,8 @@
     const queue = getActiveLevelQueue();
     const idx = levelCursor[lvl] || 0;
 
-    const progressBtn = document.getElementById('level-progress-btn');
-    if (progressBtn) {
-      progressBtn.textContent = `${t('level')} ${lvl}: ${Math.min(idx + 1, queue.length)}/${queue.length}`;
-    }
+    document.getElementById('level-progress-label').textContent =
+      `Level ${lvl}: ${Math.min(idx + 1, queue.length)}/${queue.length}`;
 
     if (!queue.length) {
       document.getElementById('question-prompt').textContent = t('loadingQuiz');
@@ -802,7 +837,7 @@
         DeviceVars.completedLevels.push(lvl);
         DeviceVars.levelBonusPoints += bonus;
         syncPlayerScore(DeviceVars.currentScore + bonus, lvl);
-        showToast(`🏆 Level ${lvl} Cleared! Trophy unlocked & +${bonus} bonus pts`);
+        showToast(`🏆 Level ${lvl} Cleared! +${bonus} bonus pts`);
       } else {
         showToast(`Level ${lvl} completed across all topics!`);
       }
@@ -865,196 +900,188 @@
     });
   }
 
-  function handleTvTopUpScore() {
-    playSfx(640, 'triangle', 0.12);
-    triggerAdPlaceholder(AD_CONFIG.topUpScoreAd, (res) => {
-      const pts = Number(AD_CONFIG.topUpScoreAd.topUpPoints) || 0;
-      syncPlayerScore(DeviceVars.currentScore + pts, DeviceVars.currentLevel);
-      saveDeviceVars();
-      updateHud();
-      renderAchievementsScreen();
-      renderRewardsScreen();
-      showToast(`📺 +${pts} points added (${res.provider}).`);
-    });
-  }
-
   function updateHud() {
     document.getElementById('play-level').textContent = DeviceVars.currentLevel;
     document.getElementById('play-score').textContent = DeviceVars.currentScore;
   }
 
   /* ============================================================================
-   * ACHIEVEMENTS SCREEN
+   * LEVEL PACKS SCREEN (10 PACKS) & LEVEL PACK GAMES SCREEN (8 CARDS)
    * ========================================================================== */
-  function renderAchievementsScreen() {
-    const grid = document.getElementById('trophies-grid');
+  function isPackUnlocked(pack) {
+    return pack.id === 1 || DeviceVars.currentScore >= pack.requiredScore;
+  }
+
+  function renderLevelPacksScreen() {
+    const grid = document.getElementById('level-packs-grid');
     if (!grid) return;
 
-    document.getElementById('ach-current-score').textContent = DeviceVars.currentScore;
-    document.getElementById('ach-trophy-count').textContent = `${DeviceVars.completedLevels.length} / 10`;
-    document.getElementById('ach-bonus-total').textContent = DeviceVars.levelBonusPoints;
+    const scoreEl = document.getElementById('packs-current-score');
+    if (scoreEl) scoreEl.textContent = DeviceVars.currentScore;
 
     grid.innerHTML = '';
-    for (let lvl = 1; lvl <= 10; lvl++) {
-      const unlocked = DeviceVars.completedLevels.includes(lvl);
-      const bonus = getLevelCompletionBonus(lvl);
-
+    LEVEL_PACKS.forEach((pack) => {
+      const unlocked = isPackUnlocked(pack);
       const card = document.createElement('div');
-      card.className = `trophy-card ${unlocked ? 'unlocked' : 'locked'}`;
+      card.className = `pack-card focusable ${unlocked ? 'unlocked' : 'locked'}`;
+      card.tabIndex = 0;
 
       const img = document.createElement('img');
-      img.className = 'trophy-img';
-      img.alt = `Level ${lvl} Trophy`;
+      img.className = 'pack-icon-img';
+      img.alt = `${t('packLabel')} ${pack.id}`;
       img.loading = 'eager';
       img.decoding = 'async';
       img.dataset.fallbackStage = 'png';
       img.onerror = () => {
         if (img.dataset.fallbackStage === 'png') {
           img.dataset.fallbackStage = 'jpg';
-          img.src = getAchievementUrl(lvl, 'jpg');
+          img.src = getLevelPackIconUrl(pack.id, 'jpg');
         } else if (img.dataset.fallbackStage === 'jpg') {
           img.dataset.fallbackStage = 'webp';
-          img.src = getAchievementUrl(lvl, 'webp');
+          img.src = getLevelPackIconUrl(pack.id, 'webp');
+        } else {
+          img.style.display = 'none';
         }
       };
-      img.src = getAchievementUrl(lvl, 'png');
+      img.src = getLevelPackIconUrl(pack.id, 'png');
 
       const title = document.createElement('div');
-      title.className = 'trophy-title';
-      title.textContent = `${t('level')} ${lvl}`;
+      title.className = 'pack-title';
+      title.textContent = `${t('packLabel')} ${pack.id}`;
 
-      const pts = document.createElement('div');
-      pts.className = 'trophy-pts';
-      pts.textContent = `+${bonus} ${t('score')}`;
+      const status = document.createElement('div');
+      status.className = 'pack-status-prompt';
+      status.textContent = unlocked
+        ? t('unlockedLabel')
+        : t('collectToUnlock').replace('{score}', pack.requiredScore);
 
       card.appendChild(img);
       card.appendChild(title);
-      card.appendChild(pts);
-      grid.appendChild(card);
-    }
-  }
+      card.appendChild(status);
 
-  function getRewardIconUrl(index = 0, imageField = '') {
-    const fallbackFile = `reward_${index + 1}.png`;
-    const candidate = imageField || fallbackFile;
-    if (/^https?:\/\//i.test(candidate) || candidate.startsWith('./') || candidate.startsWith('/') || candidate.startsWith('data:')) {
-      return candidate;
-    }
-    const rewardsDir = appConfig.directories?.rewards || 'Commons/Rewards';
-    const segments = rewardsDir.split('/').filter(Boolean).map(encodeSeg).join('/');
-    return `${REPO_BASE}/${segments}/${encodeSeg(candidate)}`;
-  }
+      const handleSelect = () => {
+        if (!unlocked) {
+          playSfx(240, 'sawtooth', 0.14);
+          showToast(t('collectToUnlock').replace('{score}', pack.requiredScore));
+          return;
+        }
+        activePackNumber = pack.id;
+        navigateTo('screen-pack-games');
+      };
 
-  function renderRewardsScreen() {
-    const grid = document.getElementById('awards-grid');
-    if (!grid) return;
+      card.addEventListener('click', handleSelect);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleSelect();
+        }
+      });
 
-    document.getElementById('rewards-current-score').textContent = DeviceVars.currentScore;
-    document.getElementById('rewards-pool-info').textContent =
-      `${WEEKLY_REWARD_POOL.periodLabel} (Top ${WEEKLY_REWARD_POOL.topPoolSize}) — Reach score threshold & enter top pool`;
-
-    grid.innerHTML = '';
-    WEEKLY_REWARD_POOL.awards.forEach((aw, idx) => {
-      const eligible = DeviceVars.currentScore >= aw.minScore;
-      const iconUrl = getRewardIconUrl(idx, aw.image);
-      const card = document.createElement('div');
-      card.className = `award-card ${eligible ? 'eligible' : ''}`;
-      card.innerHTML = `
-        <img class="reward-icon" src="${iconUrl}" alt="${aw.name}" loading="eager" decoding="async" />
-        <div class="award-title">${aw.name}</div>
-        <div class="award-req">${aw.tier} • ${aw.minScore} ${t('score')}</div>
-        <small>${eligible ? '✓ Threshold Met' : `Need +${aw.minScore - DeviceVars.currentScore}`}</small>
-      `;
-      const imgEl = card.querySelector('.reward-icon');
-      if (imgEl) {
-        imgEl.onerror = () => {
-          imgEl.style.display = 'none';
-        };
-      }
       grid.appendChild(card);
     });
   }
 
-  /* ============================================================================
-   * BONUS GAMES & MISSIONS (LOADED FROM Geography_Trivia_App/ & Commons/)
-   * ========================================================================== */
-  let loadedMissionsCatalog = null;
+  function extractPackGames(fetched, packNum) {
+    if (!fetched) return [];
+    if (Array.isArray(fetched)) {
+      const packEntry = fetched.find(
+        (entry) => Number(entry?.pack ?? entry?.level ?? entry?.id) === packNum
+      );
+      if (packEntry && Array.isArray(packEntry.games)) {
+        return packEntry.games;
+      }
+      const start = (packNum - 1) * 8;
+      const slice = fetched.slice(start, start + 8);
+      return slice.length > 0 ? slice : fetched.slice(0, 8);
+    }
+    if (typeof fetched === 'object') {
+      const directMatch =
+        fetched[`LevelPack_${packNum}`] ||
+        fetched[`pack_${packNum}`] ||
+        fetched[String(packNum)];
+      if (Array.isArray(directMatch)) return directMatch;
 
-  async function initBonusScreen() {
-    const grid = document.getElementById('bonus-grid');
+      if (Array.isArray(fetched.packs)) {
+        const found = fetched.packs.find(
+          (entry) => Number(entry?.pack ?? entry?.level ?? entry?.id) === packNum
+        );
+        if (found && Array.isArray(found.games)) return found.games;
+        if (fetched.packs[packNum - 1]?.games) return fetched.packs[packNum - 1].games;
+      }
+
+      if (Array.isArray(fetched.games)) {
+        const start = (packNum - 1) * 8;
+        const slice = fetched.games.slice(start, start + 8);
+        return slice.length > 0 ? slice : fetched.games.slice(0, 8);
+      }
+    }
+    return [];
+  }
+
+  async function initPackGamesScreen(packNum) {
+    const grid = document.getElementById('pack-games-grid');
     if (!grid) return;
+
+    const heading = document.getElementById('pack-games-heading');
+    if (heading) heading.textContent = `${t('packLabel').toUpperCase()} ${packNum}`;
+
     grid.innerHTML = '';
 
-    const url = getAppFileUrl('bonus_games.json');
-    const fetched = await safeFetchJson(url, null);
+    const appDir = appConfig.directories?.app || 'Geography_Trivia_App';
+    const candidates = [
+      `${REPO_BASE}/${encodePathSegments(appDir)}/level_packs.json`,
+      `${REPO_BASE}/level_packs.json`,
+      `./${encodePathSegments(appDir)}/level_packs.json`,
+      './level_packs.json'
+    ];
 
-    const rawGames = Array.isArray(fetched)
-      ? fetched
-      : Array.isArray(fetched?.games)
-        ? fetched.games
-        : [];
+    let fetched = null;
+    for (const url of candidates) {
+      const res = await safeFetchJson(url, null);
+      if (res) {
+        fetched = res;
+        break;
+      }
+    }
 
-    const list = rawGames.slice(0, 12);
+    const gamesList = extractPackGames(fetched, packNum);
 
-    for (let i = 0; i < 12; i++) {
-      const game = list[i] || {
-        id: `bonus-placeholder-${i + 1}`,
-        title: `${t('bonusGames')} #${i + 1}`,
-        description: '',
-        image: `MyGame${i + 1}.jpg`,
-        url: '',
-        isPlaceholder: true
+    for (let i = 0; i < 8; i++) {
+      const game = gamesList[i] || {
+        title: `${t('packLabel')} ${packNum} • Game ${i + 1}`,
+        image: '',
+        url: 'https://bekeiratsoftwares.com/pages/games.html'
       };
 
       const card = document.createElement('div');
-      card.className = 'bonus-card focusable';
+      card.className = 'pack-game-card focusable';
       card.tabIndex = 0;
 
-      // Keep original game title untranslated
-      const gameTitle = typeof game.title === 'string'
-        ? game.title
-        : (game.title?.En || `${t('bonusGames')} #${i + 1}`);
+      const gameTitle = resolveLocalizedText(game.title, activeLang, `Game ${i + 1}`);
+      const imgSrc = resolveMediaAssetUrl(game.image, 'appAssets');
 
-      // Translate only the short description
-      const gameDesc = resolveLocalizedField(game.description || game.shortDescription, activeLang, '');
-      const imgSrc = getBonusGameIconUrl(game.image, i);
-
-      const topRow = document.createElement('div');
-      topRow.className = 'bonus-card-top';
-
-      const imgBox = document.createElement('div');
-      imgBox.className = 'bonus-card-img-box';
+      const img = document.createElement('img');
+      img.className = 'pack-game-thumb';
+      img.alt = gameTitle;
       if (imgSrc) {
-        const img = document.createElement('img');
-        img.alt = gameTitle;
-        img.loading = 'lazy';
-        img.src = imgSrc;
         img.onerror = () => {
           img.style.display = 'none';
         };
-        imgBox.appendChild(img);
+        img.src = imgSrc;
+      } else {
+        img.style.display = 'none';
       }
 
-      const descBox = document.createElement('div');
-      descBox.className = 'bonus-card-desc-box';
-      descBox.textContent = gameDesc;
+      const title = document.createElement('div');
+      title.className = 'pack-game-title';
+      title.textContent = gameTitle;
 
-      topRow.appendChild(imgBox);
-      topRow.appendChild(descBox);
-
-      const titleBar = document.createElement('div');
-      titleBar.className = 'bonus-card-title-bar';
-      titleBar.textContent = gameTitle;
-
-      card.appendChild(topRow);
-      card.appendChild(titleBar);
+      card.appendChild(img);
+      card.appendChild(title);
 
       const openGame = () => {
-        if (game.isPlaceholder || !game.url) return;
-        markMissionComplete('m2');
-        openExternalLink(game.url);
+        openExternalLink(game.url || 'https://bekeiratsoftwares.com/pages/games.html');
       };
-
       card.addEventListener('click', openGame);
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -1067,68 +1094,113 @@
     }
   }
 
-  async function loadMissionsJson() {
-    const url = getAppFileUrl('missions.json');
-    const fetched = await safeFetchJson(url, null);
-    loadedMissionsCatalog = fetched;
-    return fetched;
+  /* ============================================================================
+   * BONUS GAMES, MISSIONS (COLORED DIMENSIONS) & LEADERBOARD
+   * ========================================================================== */
+  async function fetchBonusGamesList() {
+    const appDir = appConfig.directories?.app || 'Geography_Trivia_App';
+    const primaryTopic = appConfig.selectedTopics?.[0] || 'landmarks';
+    const candidates = [
+      `${REPO_BASE}/${encodePathSegments(appDir)}/bonus_games.json`,
+      `${REPO_BASE}/bonus_games.json`,
+      `${REPO_BASE}/${encodePathSegments(appConfig.directories.topics)}/${encodeSeg(primaryTopic)}/bonus_games.json`,
+      `./${encodePathSegments(appDir)}/bonus_games.json`,
+      './bonus_games.json'
+    ];
+
+    for (const url of candidates) {
+      const fetched = await safeFetchJson(url, null);
+      if (Array.isArray(fetched) && fetched.length > 0) return fetched;
+      if (Array.isArray(fetched?.games) && fetched.games.length > 0) return fetched.games;
+    }
+    return [];
   }
 
-  function normalizeMissionEntries(rawMissions) {
-    const sourceList = Array.isArray(rawMissions)
-      ? rawMissions
-      : Array.isArray(rawMissions?.missions)
-        ? rawMissions.missions
-        : [];
+  async function initBonusScreen() {
+    const grid = document.getElementById('bonus-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
 
-    const baseItems = sourceList.length > 0 ? sourceList.slice(0, 6) : DeviceVars.missions.slice(0, 6);
+    const rawGames = await fetchBonusGamesList();
+    const list = rawGames.slice(0, 12);
 
-    return baseItems.map((item, idx) => {
-      const id = item.id || `m${idx + 1}`;
-      const savedState = DeviceVars.missions.find((m) => m.id === id);
-      const completed = Boolean(savedState?.completed ?? item.completed);
-      const localizedTitle = item.title
-        ? resolveLocalizedField(item.title, activeLang, `Mission ${idx + 1}`)
-        : t(item.titleKey || `mission${idx + 1}`);
-      const localizedDesc = item.description
-        ? resolveLocalizedField(item.description, activeLang, '')
-        : '';
-
-      return {
-        id,
-        title: localizedTitle,
-        description: localizedDesc,
-        image: item.image || `mission_${idx + 1}.png`,
-        url: item.url || '',
-        targetScreen: item.targetScreen || 'screen-play',
-        completed
+    for (let i = 0; i < 12; i++) {
+      const game = list[i] || {
+        title: `${t('bonusGames')} #${i + 1}`,
+        description: '',
+        image: '',
+        url: 'https://bekeiratsoftwares.com/pages/games.html',
+        isPlaceholder: true
       };
-    });
+
+      const card = document.createElement('div');
+      card.className = 'bonus-card focusable';
+      card.tabIndex = 0;
+
+      const gameTitle = resolveLocalizedText(game.title, activeLang, `${t('bonusGames')} #${i + 1}`);
+      const gameDesc = resolveLocalizedText(game.description, activeLang, '');
+      const imgSrc = resolveMediaAssetUrl(game.image, 'BonusGamesIcons');
+
+      const topRow = document.createElement('div');
+      topRow.className = 'bonus-card-top';
+
+      const imgBox = document.createElement('div');
+      imgBox.className = 'bonus-card-img-box';
+
+      const img = document.createElement('img');
+      img.alt = gameTitle;
+      if (imgSrc) {
+        img.onerror = () => {
+          img.style.display = 'none';
+        };
+        img.src = imgSrc;
+      } else {
+        img.style.display = 'none';
+      }
+      imgBox.appendChild(img);
+
+      const descBox = document.createElement('div');
+      descBox.className = 'bonus-card-desc-box';
+      descBox.textContent = gameDesc || gameTitle;
+
+      topRow.appendChild(imgBox);
+      topRow.appendChild(descBox);
+
+      const titleBar = document.createElement('div');
+      titleBar.className = 'bonus-card-title-bar';
+      titleBar.textContent = gameTitle;
+
+      card.appendChild(topRow);
+      card.appendChild(titleBar);
+
+      const openGame = () => {
+        if (game.isPlaceholder) return;
+        markMissionComplete('m2');
+        openExternalLink(game.url || 'https://bekeiratsoftwares.com/pages/games.html');
+      };
+      card.addEventListener('click', openGame);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openGame();
+        }
+      });
+
+      grid.appendChild(card);
+    }
   }
 
   function markMissionComplete(id) {
-    let changed = false;
-
-    const existing = DeviceVars.missions.find((item) => item.id === id);
-    if (existing && !existing.completed) {
-      existing.completed = true;
-      changed = true;
-    } else if (!existing) {
-      DeviceVars.missions.push({ id, titleKey: id, completed: true });
-      changed = true;
-    }
-
-    if (changed) {
+    const m = DeviceVars.missions.find((item) => item.id === id);
+    if (m && !m.completed) {
+      m.completed = true;
+      const pts = Number(m.reward) || 10;
+      syncPlayerScore(DeviceVars.currentScore + pts, DeviceVars.currentLevel);
       saveDeviceVars();
+      updateHud();
       renderMissionsScreen();
+      showToast(`🎯 Mission complete! +${pts} ${t('score')}`);
     }
-  }
-
-  async function initMissionsScreen() {
-    if (!loadedMissionsCatalog) {
-      await loadMissionsJson();
-    }
-    renderMissionsScreen();
   }
 
   function renderMissionsScreen() {
@@ -1136,61 +1208,47 @@
     if (!list) return;
     list.innerHTML = '';
 
-    const items = normalizeMissionEntries(loadedMissionsCatalog);
+    const items = DeviceVars.missions.slice(0, 6);
     const doneCount = items.filter((m) => m.completed).length;
-    const badgeEl = document.getElementById('missions-progress-badge');
-    if (badgeEl) {
-      badgeEl.textContent = `${doneCount} / ${items.length}`;
-    }
+    document.getElementById('missions-progress-badge').textContent = `${doneCount} / 6`;
 
-    items.forEach((m, idx) => {
+    items.forEach((m) => {
       const strip = document.createElement('div');
       strip.className = 'mission-strip';
 
-      const thumb = document.createElement('img');
-      thumb.className = 'mission-thumb';
-      thumb.alt = m.title;
-      const thumbSrc = getMissionIconUrl(m.image, idx);
-      if (thumbSrc) {
-        thumb.src = thumbSrc;
-        thumb.onerror = () => {
-          thumb.style.display = 'none';
-        };
-      } else {
-        thumb.style.display = 'none';
-      }
+      const dimSpec = MISSION_DIMENSION_ICONS[m.id] || MISSION_DIMENSION_ICONS.m1;
+      const thumb = document.createElement('div');
+      thumb.className = `mission-thumb ${dimSpec.dimClass}`;
+      thumb.setAttribute('aria-hidden', 'true');
+      thumb.innerHTML = dimSpec.svg;
 
       const info = document.createElement('div');
       info.className = 'mission-info';
       info.innerHTML = `
-        <div class="mission-title">${m.title}</div>
-        ${m.description ? `<div class="mission-desc">${m.description}</div>` : ''}
+        <div class="mission-title">${t(m.titleKey)}</div>
         <div class="mission-status">${m.completed ? t('statusCompleted') : t('statusPending')}</div>
       `;
+
+      const rewardBadge = document.createElement('span');
+      rewardBadge.className = 'mission-reward-pill';
+      rewardBadge.textContent = `+${m.reward} ${t('score')}`;
 
       const btn = document.createElement('button');
       btn.className = `mission-action-btn focusable ${m.completed ? 'completed' : ''}`;
       btn.textContent = m.completed ? t('missionDone') : t('missionGo');
       btn.addEventListener('click', () => {
         playSfx(560, 'sine', 0.1);
-        if (m.completed) return;
-        if (m.url) {
-          openExternalLink(m.url);
-        } else if (m.targetScreen) {
-          navigateTo(m.targetScreen);
-        }
+        if (!m.completed) navigateTo('screen-play');
       });
 
       strip.appendChild(thumb);
       strip.appendChild(info);
+      strip.appendChild(rewardBadge);
       strip.appendChild(btn);
       list.appendChild(strip);
     });
   }
 
-  /* ============================================================================
-   * LEADERBOARD SCREEN
-   * ========================================================================== */
   function renderLeaderboardScreen() {
     saveDeviceVars();
     document.getElementById('lb-personal-best').textContent = DeviceVars.highScore;
@@ -1244,16 +1302,18 @@
       target.classList.add('active');
     }
 
+    const bannerSlot = document.getElementById('banner-ad-slot');
+
     if (screenId === 'screen-home') {
       document.body.classList.add('landing-light-mode');
       document.body.classList.remove('subscreen-mode');
+      if (bannerSlot) bannerSlot.classList.add('hidden');
       applyBackgroundTheme(null);
     } else {
       document.body.classList.remove('landing-light-mode');
       document.body.classList.add('subscreen-mode');
+      if (bannerSlot) bannerSlot.classList.remove('hidden');
     }
-
-    syncBottomBannerForScreen(screenId);
 
     if (screenId === 'screen-play') {
       markMissionComplete('m1');
@@ -1261,14 +1321,14 @@
     } else if (screenId === 'screen-bonus') {
       initBonusScreen();
     } else if (screenId === 'screen-missions') {
-      initMissionsScreen();
+      renderMissionsScreen();
     } else if (screenId === 'screen-leaderboard') {
       markMissionComplete('m3');
       renderLeaderboardScreen();
-    } else if (screenId === 'screen-achievements') {
-      renderAchievementsScreen();
-    } else if (screenId === 'screen-rewards') {
-      renderRewardsScreen();
+    } else if (screenId === 'screen-level-packs') {
+      renderLevelPacksScreen();
+    } else if (screenId === 'screen-pack-games') {
+      initPackGamesScreen(activePackNumber);
     }
   }
 
@@ -1277,16 +1337,11 @@
       btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-nav')));
     });
 
-    document.getElementById('open-achievements-btn').addEventListener('click', () => {
-      navigateTo('screen-achievements');
-    });
-
-    document.getElementById('open-rewards-btn').addEventListener('click', () => {
-      navigateTo('screen-rewards');
+    document.getElementById('open-level-packs-btn').addEventListener('click', () => {
+      navigateTo('screen-level-packs');
     });
 
     document.getElementById('tv-bypass-btn').addEventListener('click', handleTvBypassQuestion);
-    document.getElementById('tv-topup-btn').addEventListener('click', handleTvTopUpScore);
 
     const drawer = document.getElementById('side-drawer');
     const backdrop = document.getElementById('drawer-backdrop');
@@ -1347,6 +1402,9 @@
       DeviceVars.maxLevelReached = 1;
       DeviceVars.levelBonusPoints = 0;
       DeviceVars.completedLevels = [];
+      DeviceVars.missions.forEach((m) => {
+        m.completed = false;
+      });
       const p = DeviceVars.leaderboard.find((e) => e.isPlayer);
       if (p) {
         p.score = INITIAL_SCORE;
@@ -1354,8 +1412,8 @@
       }
       saveDeviceVars();
       renderLeaderboardScreen();
-      renderAchievementsScreen();
-      renderRewardsScreen();
+      renderLevelPacksScreen();
+      renderMissionsScreen();
       updateHud();
     });
 
@@ -1481,18 +1539,17 @@
     resizeBgCanvas();
     initFlyingIcons();
     bindEvents();
-    syncBottomBannerForScreen('screen-home');
 
     const remoteApp = await safeFetchJson(`${REPO_BASE}/Geography_Trivia_App/app.json`, DEFAULT_APP_JSON);
     appConfig = {
       ...DEFAULT_APP_JSON,
-      ...remoteApp,
-      directories: { ...DEFAULT_APP_JSON.directories, ...(remoteApp.directories || {}) },
-      assets: { ...DEFAULT_APP_JSON.assets, ...(remoteApp.assets || {}) }
+      ...(remoteApp || {}),
+      directories: { ...DEFAULT_APP_JSON.directories, ...(remoteApp?.directories || {}) },
+      assets: { ...DEFAULT_APP_JSON.assets, ...(remoteApp?.assets || {}) }
     };
 
     const remoteStrings = await safeFetchJson(
-      `${REPO_BASE}/${appConfig.directories.app}/strings.json`,
+      `${REPO_BASE}/${encodePathSegments(appConfig.directories.app)}/strings.json`,
       DEFAULT_STRINGS
     );
     stringsTable = { ...DEFAULT_STRINGS, ...(remoteStrings || {}) };
@@ -1501,12 +1558,12 @@
 
     const heroImg = document.getElementById('hero-app-icon');
     if (appConfig.assets?.appIcon) {
-      heroImg.src = `${REPO_BASE}/${appConfig.directories.appAssets}/${encodeSeg(appConfig.assets.appIcon)}`;
+      heroImg.src = `${REPO_BASE}/${encodePathSegments(appConfig.directories.appAssets)}/${encodeSeg(appConfig.assets.appIcon)}`;
     }
 
     const favEl = document.getElementById('dynamic-favicon');
     if (favEl && appConfig.assets?.favIcon) {
-      favEl.href = `${REPO_BASE}/${appConfig.directories.appAssets}/${encodeSeg(appConfig.assets.favIcon)}`;
+      favEl.href = `${REPO_BASE}/${encodePathSegments(appConfig.directories.appAssets)}/${encodeSeg(appConfig.assets.favIcon)}`;
     }
 
     ambientAudio.src = getCommonsAudioUrl(appConfig.assets?.ambientMusic || 'ambient1.mp3');
@@ -1515,12 +1572,11 @@
     updateHud();
 
     buildLevelPoolsAndStart();
-    loadMissionsJson();
 
     requestAnimationFrame(loop120Fps);
 
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => { });
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   }
 

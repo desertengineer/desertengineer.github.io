@@ -1,9 +1,10 @@
-const CACHE_NAME = 'bekeirat-geo-trivia-4lang-v2';
+const CACHE_NAME = 'bekeirat-geo-trivia-4lang-v3';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './index.css',
-  './index.js'
+  './index.js',
+  './assets/app-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
