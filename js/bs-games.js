@@ -25,6 +25,96 @@
         default: { icon: 'fa-solid fa-download', classes: 'bg-slate-800 hover:bg-blue-600 hover:text-white border-slate-700 text-gray-200' }
     };
 
+    /* Canonical download platforms for the details-page sidebar, in fixed
+     * display order. Each entry is matched by its `platform` key OR its URL
+     * host, so any BS game is recognized regardless of how the JSON is
+     * authored. Platforms without data are simply not rendered. */
+    function hostOf(url) {
+        try {
+            return new URL(url, 'https://placeholder.invalid').hostname.toLowerCase();
+        } catch (e) {
+            return '';
+        }
+    }
+
+    const DOWNLOAD_META = [
+        {
+            key: 'apk', directDownload: true,
+            label: 'Download APK File', icon: 'fa-solid fa-file-arrow-down',
+            classes: 'from-emerald-700 to-teal-700 hover:from-emerald-600 hover:to-teal-600 border-emerald-500/40 text-white',
+            match: (s) => s.platform === 'apk' || s.type === 'download' || /\.apk($|[?#])/i.test(String(s.url || ''))
+        },
+        {
+            key: 'amazon',
+            label: 'Get it on Amazon Appstore', icon: 'fa-brands fa-amazon',
+            classes: 'from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 border-amber-500/40 text-white',
+            match: (s) => s.platform === 'amazon' || /(^|\.)amazon\./i.test(hostOf(s.url))
+        },
+        {
+            key: 'itch',
+            label: 'Get it on itch.io', icon: 'fa-brands fa-itch-io',
+            classes: 'bg-slate-800 hover:bg-red-500 hover:text-white border-slate-700 text-gray-200',
+            match: (s) => s.platform === 'itch' || /(^|\.)itch\.io$/i.test(hostOf(s.url))
+        },
+        {
+            key: 'uptodown',
+            label: 'Get it on Uptodown', icon: 'fa-solid fa-cloud-arrow-down',
+            classes: 'bg-slate-800 hover:bg-sky-600 hover:text-white border-slate-700 text-gray-200',
+            match: (s) => s.platform === 'uptodown' || /uptodown\.com$/i.test(hostOf(s.url))
+        },
+        {
+            key: 'apkpure',
+            label: 'Get it on APKPure', icon: 'fa-brands fa-android',
+            classes: 'bg-slate-800 hover:bg-teal-600 hover:text-white border-slate-700 text-gray-200',
+            match: (s) => s.platform === 'apkpure' || /apkpure\.com$/i.test(hostOf(s.url))
+        },
+        {
+            key: 'playgama',
+            label: 'Play on Playgama', icon: 'fa-solid fa-gamepad',
+            classes: 'bg-slate-800 hover:bg-cyan-600 hover:text-white border-slate-700 text-gray-200',
+            match: (s) => s.platform === 'playgama' || /playgama\.com$/i.test(hostOf(s.url))
+        },
+        {
+            key: 'gamedistribution',
+            label: 'Play on GameDistribution', icon: 'fa-solid fa-shapes',
+            classes: 'bg-slate-800 hover:bg-indigo-600 hover:text-white border-slate-700 text-gray-200',
+            match: (s) => s.platform === 'gamedistribution' || /gamedistribution\.com$/i.test(hostOf(s.url))
+        }
+    ];
+
+    function platformButton(store, meta, label, directDownload) {
+        const iconEl = `<i class="${escapeHtml(store.icon || meta.icon)} text-lg group-hover:scale-110 transition-transform"></i>`;
+        const attrs = directDownload ? 'download' : 'target="_blank" rel="noopener"';
+        return `
+                <a href="${escapeHtml(store.url)}" ${attrs}
+                    class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r ${escapeHtml(meta.classes)} font-semibold border transition-all flex items-center justify-center gap-2 group shadow-lg">
+                    ${iconEl} ${escapeHtml(label)}
+                </a>`;
+    }
+
+    function buildDownloadButtons(game) {
+        const stores = (game.stores || []).filter(s => s && s.url);
+        if (!stores.length) return '';
+
+        const remaining = [...stores];
+        const buttons = [];
+
+        DOWNLOAD_META.forEach((meta) => {
+            const idx = remaining.findIndex((s) => meta.match(s));
+            if (idx === -1) return;
+            const store = remaining.splice(idx, 1)[0];
+            buttons.push(platformButton(store, meta, store.label || meta.label,
+                Boolean(meta.directDownload) || store.type === 'download'));
+        });
+
+        remaining.forEach((s) => {
+            const meta = STORE_META[s.platform] || STORE_META.default;
+            buttons.push(platformButton(s, meta, s.label || s.platform, false));
+        });
+
+        return buttons.join('');
+    }
+
     function siteRoot() {
         return /\/pages\//.test(global.location.pathname) ? '../' : './';
     }
@@ -318,15 +408,7 @@
                     <i class="fa-solid fa-play text-sm"></i> Play Instant Web Version
                 </button>` : '';
 
-        const storeBtns = (game.stores || []).map(s => {
-            const meta = STORE_META[s.platform] || STORE_META.default;
-            const iconEl = `<i class="${escapeHtml(s.icon || meta.icon)} text-lg group-hover:scale-110 transition-transform"></i>`;
-            return `
-                <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener"
-                    class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r ${escapeHtml(meta.classes)} font-semibold border transition-all flex items-center justify-center gap-2 group shadow-lg">
-                    ${iconEl} ${escapeHtml(s.label)}
-                </a>`;
-        }).join('');
+        const downloadBtns = buildDownloadButtons(game);
 
         const paragraphs = (game.description || []).map(p => `<p class="text-gray-300 leading-relaxed text-base">${escapeHtml(p)}</p>`).join('');
 
@@ -397,8 +479,10 @@
                         </div>
                         <div class="flex flex-col gap-3">
                             ${playBtn}
-                            ${storeBtns}
-                            ${(!playBtn && !storeBtns) ? '<p class="text-sm text-gray-400 text-center py-4">This game is not published yet. Check back soon!</p>' : ''}
+                            ${downloadBtns ? `
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider text-center pt-1">Get The Game</p>
+                            ${downloadBtns}` : ''}
+                            ${(!playBtn && !downloadBtns) ? '<p class="text-sm text-gray-400 text-center py-4">This game is not published yet. Check back soon!</p>' : ''}
                         </div>
                         <div class="pt-4 border-t border-slate-800 text-center space-y-3">
                             <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Share This Game</p>
