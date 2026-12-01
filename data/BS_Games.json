@@ -99,10 +99,10 @@
     {
       "id": "BS003",
       "slug": "geotrivia",
-      "title": "Geography Trivia",
+      "title": "Geography Quiz: World Trivia" ,
       "shortDescription": "A quiz game that puts your world knowledge to the test — capitals, flags, maps, and more.",
       "description": [
-        "Geography Trivia is an in-house quiz game by Bekeirat Software that puts your knowledge of the world to the test.",
+        "Geography Quiz: World Trivia is an in-house quiz game by Bekeirat Software that puts your knowledge of the world to the test.",
         "Answer questions about countries, capitals, flags, and landmarks, track your streak, and learn something new with every round."
       ],
       "genre": "Quiz / Trivia",
@@ -125,7 +125,7 @@
         "available": true,
         "url": "Apps/GeoTrivia/index.html"
       },
-      "screenshots": [],
+      "screenshots": [{ "src": "Apps/EnBlocks2026/assets/screenshot-1-1366x768.png", "alt": "Magic Block Blitz 2026 gameplay screen" }],
       "trailers": [],
       "features": [
         { "icon": "🌍", "title": "World-Wide Questions", "text": "Capitals, flags, maps, and landmarks from every continent." },
