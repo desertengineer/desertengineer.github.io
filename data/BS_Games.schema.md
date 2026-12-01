@@ -49,7 +49,34 @@ root or under `/pages/`.
 | `screenshots`      | array    | yes      | `[{ "src", "alt" }]` — shown in the screenshots slider + lightbox.           |
 | `trailers`         | array    | yes      | `[{ "title", "url" }]` — video URLs (mp4/embeddable).                        |
 | `features`         | array    | yes      | `[{ "icon", "title", "text" }]` — Key Features bullets.                      |
-| `stores`           | array    | yes      | Download / store links: `[{ "platform", "type": "download"|"store", "label", "url" }]`. |
+| `stores`           | array    | yes      | Download / store links: `[{ "platform", "type": "download"|"store", "label", "url" }]`. See "Sidebar download platforms" below. |
+
+## Sidebar download platforms (details page)
+
+`js/bs-games.js` builds the "Get The Game" block of the `pages/bs-game.html` sidebar
+from the `stores` array. Recognized platforms, in fixed display order:
+
+| Platform key  | Default label              | Notes                                                        |
+| ------------- | -------------------------- | ------------------------------------------------------------ |
+| `apk`         | Download APK File          | Direct APK download. Also matched by `"type": "download"` or a `.apk` URL. |
+| `amazon`      | Get it on Amazon Appstore  |                                                              |
+| `itch`        | Get it on itch.io          |                                                              |
+| `uptodown`    | Get it on Uptodown         |                                                              |
+| `apkpure`     | Get it on APKPure          |                                                              |
+| `playgama`    | Play on Playgama           |                                                              |
+| `gamedistribution` | Play on GameDistribution |                                                          |
+
+- Each platform is detected by its `platform` key **or** its URL host
+  (e.g. `mawlay.itch.io`, `magic-block-blitz.en.uptodown.com`), so entries
+  work regardless of how they are authored.
+- A custom `label` and/or Font Awesome `icon` on the store entry overrides
+  the default.
+- Platforms with no entry for a game are **hidden** (nothing rendered).
+- If a game has no download entries at all, the whole block is hidden and
+  only the "Play Instant Web Version" button (or the "not published yet"
+  note) shows.
+- Unrecognized `platform` keys still render, with a generic style, at the
+  end of the list.
 
 ## Adding a new in-house game
 
