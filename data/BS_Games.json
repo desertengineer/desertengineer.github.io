@@ -118,14 +118,14 @@
       "folder": "Apps/GeoTrivia",
       "detailPage": "Apps/GeoTrivia/index.html",
       "privacyPolicy": "",
-      "icon": "assets/Bekeirat-Software-120x120.png",
+      "icon": "assets/App_icon.png",
       "thumbnail": "assets/gamepad.svg",
-      "banner": "assets/Social_Preview_1200×630.png",
+      "banner": "assets/Featured_1024x500.png",
       "play": {
         "available": true,
         "url": "Apps/GeoTrivia/index.html"
       },
-      "screenshots": [{ "src": "Apps/EnBlocks2026/assets/screenshot-1-1366x768.png", "alt": "Magic Block Blitz 2026 gameplay screen" }],
+      "screenshots": [{ "src": "Apps/GeoTrivia/assets/Featured_1024x500.png", "alt": "Geography Quiz: World Trivia gameplay screen" }],
       "trailers": [],
       "features": [
         { "icon": "🌍", "title": "World-Wide Questions", "text": "Capitals, flags, maps, and landmarks from every continent." },
