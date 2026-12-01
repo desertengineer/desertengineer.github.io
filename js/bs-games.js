@@ -86,17 +86,36 @@
         const iconEl = `<i class="${escapeHtml(store.icon || meta.icon)} text-lg group-hover:scale-110 transition-transform"></i>`;
         const attrs = directDownload ? 'download' : 'target="_blank" rel="noopener"';
         return `
-                <a href="${escapeHtml(store.url)}" ${attrs}
+                <a href="${escapeHtml(resolvePath(store.url))}" ${attrs}
                     class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r ${escapeHtml(meta.classes)} font-semibold border transition-all flex items-center justify-center gap-2 group shadow-lg">
                     ${iconEl} ${escapeHtml(label)}
                 </a>`;
     }
 
+    /* APK convention: each game ships its Android build inside its own folder
+     * as Apps/<FolderName>/<FolderName>.apk (e.g. Apps/EnBlocks2026/EnBlocks2026.apk). */
+    function defaultApkPath(game) {
+        const folder = String(game.folder || '').replace(/\/+$/, '');
+        if (!folder) return '';
+        return folder + '/' + folder.split('/').pop() + '.apk';
+    }
+
     function buildDownloadButtons(game) {
         const stores = (game.stores || []).filter(s => s && s.url);
-        if (!stores.length) return '';
-
         const remaining = [...stores];
+
+        const apkIdx = remaining.findIndex(DOWNLOAD_META[0].match);
+        if (apkIdx === -1 && game.apk) {
+            const apkPath = (game.apk === true || (game.apk && game.apk.available !== false))
+                ? (game.apk && game.apk.url) || defaultApkPath(game)
+                : '';
+            if (apkPath) {
+                remaining.unshift({ platform: 'apk', type: 'download', url: apkPath });
+            }
+        }
+
+        if (!remaining.length) return '';
+
         const buttons = [];
 
         DOWNLOAD_META.forEach((meta) => {

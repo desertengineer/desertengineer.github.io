@@ -50,6 +50,7 @@ root or under `/pages/`.
 | `trailers`         | array    | yes      | `[{ "title", "url" }]` — video URLs (mp4/embeddable).                        |
 | `features`         | array    | yes      | `[{ "icon", "title", "text" }]` — Key Features bullets.                      |
 | `stores`           | array    | yes      | Download / store links: `[{ "platform", "type": "download"|"store", "label", "url" }]`. See "Sidebar download platforms" below. |
+| `apk`              | boolean \| object | no   | Optional. `true` auto-generates the APK button from the folder convention (`Apps/<Folder>/<Folder>.apk`). `{ "available": false }` explicitly hides it. |
 
 ## Sidebar download platforms (details page)
 
@@ -65,6 +66,23 @@ from the `stores` array. Recognized platforms, in fixed display order:
 | `apkpure`     | Get it on APKPure          |                                                              |
 | `playgama`    | Play on Playgama           |                                                              |
 | `gamedistribution` | Play on GameDistribution |                                                          |
+
+### APK hosting convention
+
+Android builds live **inside each game's own folder**, named after the folder:
+
+```
+Apps/<FolderName>/<FolderName>.apk      e.g. Apps/EnBlocks2026/EnBlocks2026.apk
+```
+
+The URL in the APK store entry can simply be that relative path
+(`"url": "Apps/EnBlocks2026/EnBlocks2026.apk"`) — `js/bs-games.js` resolves it
+against the site root, so it works from every page.
+
+Alternatively, set the optional game-level flag `"apk": true` and add **no** APK
+store entry: the renderer then auto-generates the button from the convention
+above. Set `"apk": { "available": false }` (or omit the flag and the entry) to
+hide the APK button. An explicit APK entry always wins over the auto-generated one.
 
 - Each platform is detected by its `platform` key **or** its URL host
   (e.g. `mawlay.itch.io`, `magic-block-blitz.en.uptodown.com`), so entries
