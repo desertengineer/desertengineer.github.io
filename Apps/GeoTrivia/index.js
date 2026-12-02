@@ -376,6 +376,13 @@
       .join('/');
   }
 
+  function decodeHtmlEntities(str) {
+    if (typeof str !== 'string' || !str.includes('&')) return String(str ?? '');
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = str;
+    return textarea.value;
+  }
+
   function getCommonsAudioUrl(fileName) {
     const audioDir = appConfig.directories?.audio || 'Commons/Audio';
     return `${REPO_BASE}/${encodePathSegments(audioDir)}/${encodeSeg(fileName || 'ambient1.mp3')}`;
@@ -408,9 +415,16 @@
 
   function resolveLocalizedText(val, lang = activeLang, fallback = '') {
     if (val === undefined || val === null) return fallback;
-    if (typeof val === 'string' || typeof val === 'number') return String(val);
+    if (typeof val === 'string' || typeof val === 'number') return decodeHtmlEntities(String(val));
     if (typeof val === 'object') {
-      return val[lang] || val[lang.toLowerCase()] || val[capitalizeTopic(lang)] || val.En || Object.values(val)[0] || fallback;
+      const picked =
+        val[lang] ||
+        val[lang.toLowerCase()] ||
+        val[capitalizeTopic(lang)] ||
+        val.En ||
+        Object.values(val)[0] ||
+        fallback;
+      return decodeHtmlEntities(String(picked));
     }
     return fallback;
   }
@@ -552,11 +566,97 @@
     };
   }
 
+  const EMBEDDED_LEVEL_PACK_GAMES = [
+    { "Level Pack": 1, "id": "GM88760", "Title": "Skibidi Vent Jumper", "Category": "Arcade", "Image": "https://img.gamemonetize.com/ngvzpif8dvzq12mkj1iqrzsfy519tzu2/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88760" },
+    { "Level Pack": 1, "id": "GM88688", "Title": "Ragdoll Survivor", "Category": "Stickman", "Image": "https://img.gamemonetize.com/gu75czzfxkp613uaahbi6irpdwonsst8/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88688" },
+    { "Level Pack": 1, "id": "GM88744", "Title": "DADDY MOUSE", "Category": "Arcade", "Image": "https://img.gamemonetize.com/c2iqwzhfgj5bb6kgrqo6voyyzu86io7h/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88744" },
+    { "Level Pack": 1, "id": "GM83469", "Title": "Slingshot Shooting Game", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/car6nw2dlaiezpwrsdo0e24j7kdrr75e/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM83469" },
+    { "Level Pack": 1, "id": "GM86880", "Title": "Thief Puzzle Long Hand Game", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/rb7724moywmovhl53eikr922l0xtm5ic/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM86880" },
+    { "Level Pack": 1, "id": "GM86976", "Title": "Barbee Fashion Influencer", "Category": "Girls", "Image": "https://img.gamemonetize.com/7uigy2z76y5uv7njb5m9whfsgzhw2u0n/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM86976" },
+    { "Level Pack": 1, "id": "GM87087", "Title": "Euro Truck Parking", "Category": "Racing", "Image": "https://img.gamemonetize.com/2kqz2682vdq33qp9rpptbolu4auchfig/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87087" },
+    { "Level Pack": 1, "id": "GM87202", "Title": "Skyblock 3D", "Category": "Adventure", "Image": "https://img.gamemonetize.com/pcbqefubxabh1tud8445n1nj2cvp8hgd/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87202" },
+    { "Level Pack": 2, "id": "GM87503", "Title": "Screw Nuts Snap Puzzle", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/nzdwvo7grlaufccplox9l801kxwwsi0j/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87503" },
+    { "Level Pack": 2, "id": "GM87587", "Title": "Left Dead: Last Convoy", "Category": "Shooting", "Image": "https://img.gamemonetize.com/lbj0owzr70z8xjgxiewpnvatbbc8h2lc/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87587" },
+    { "Level Pack": 2, "id": "GM85705", "Title": "Cannon Shooter Game", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/b6r0jaghcp3e4zu8rcg8wwgtsv9i4nll/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM85705" },
+    { "Level Pack": 2, "id": "GM87019", "Title": "Storm Dash", "Category": "Hypercasual", "Image": "https://img.gamemonetize.com/lpvw2669qu46qr82kwg363sackyftudv/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87019" },
+    { "Level Pack": 2, "id": "GM88627", "Title": "Spooky Racing", "Category": "Racing", "Image": "https://img.gamemonetize.com/dy8qllef8ugerjkghfvjnv8fk07priu4/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88627" },
+    { "Level Pack": 2, "id": "GM88643", "Title": "Signal Survival Block Arena", "Category": "Arcade", "Image": "https://img.gamemonetize.com/a8luvdbavzqe7w2z53sxim2050b40d92/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88643" },
+    { "Level Pack": 2, "id": "GM88749", "Title": "Stickman Bow Clash", "Category": "Stickman", "Image": "https://img.gamemonetize.com/wngibx4vgc8ssxw714drc45wmfjccsis/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88749" },
+    { "Level Pack": 2, "id": "GM88231", "Title": "Halloween Dentist For Kids 2", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/4jczt1e19q5etdr3uq7xqt4tqwmtqpbq/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88231" },
+    { "Level Pack": 3, "id": "GM87108", "Title": "SKY HOP 3D", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/rybdf71x1az2dxx3f4rq5atbsdqeupcp/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87108" },
+    { "Level Pack": 3, "id": "GM87475", "Title": "Tank Push", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/rk80ikwz9g1j8z82vwoui9n9506t3ea6/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87475" },
+    { "Level Pack": 3, "id": "GM87435", "Title": "Sniper Shooter 3D", "Category": "Shooting", "Image": "https://img.gamemonetize.com/erhoqcc54m5mzue7tuetqonzzti8e2s5/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87435" },
+    { "Level Pack": 3, "id": "GM88026", "Title": "Bug Crunch", "Category": "Arcade", "Image": "https://img.gamemonetize.com/4d7vzurpurh38k1lv89lsvzb22pfmvuu/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88026" },
+    { "Level Pack": 3, "id": "GM87730", "Title": "Holdem Royale", "Category": "Hypercasual", "Image": "https://img.gamemonetize.com/nd7u25392lwj5lg0jdz5n7rxk86mdxl7/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87730" },
+    { "Level Pack": 3, "id": "GM87119", "Title": "ZARUVANE   THE AMBER OASIS", "Category": "Arcade", "Image": "https://img.gamemonetize.com/s6qs5tqilps9s0d7eahvus3imprgoyzm/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87119" },
+    { "Level Pack": 3, "id": "GM87431", "Title": "Bubble Rush", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/tpvwajn0ltqze0wy9iht2z6vmde5v34s/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87431" },
+    { "Level Pack": 3, "id": "GM88263", "Title": "Octobeer", "Category": "Shooting", "Image": "https://img.gamemonetize.com/asq3pxjaf2225q28pt8ak06v4ftipphj/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88263" },
+    { "Level Pack": 4, "id": "GM88325", "Title": "Cake Sort", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/m0q6x9n1skcwmch38u34lt3irsiru58h/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88325" },
+    { "Level Pack": 4, "id": "GM88547", "Title": "Referee Simulator 3D", "Category": "Sports", "Image": "https://img.gamemonetize.com/lrumrmdb3jvavy1l4w3yolxahq87x7wh/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88547" },
+    { "Level Pack": 4, "id": "GM88563", "Title": "Shooter: Outbreak Protocol", "Category": "Shooting", "Image": "https://img.gamemonetize.com/xk4x00kobgkeeum7lpl8kaf4tx4fe2p9/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88563" },
+    { "Level Pack": 4, "id": "GM88583", "Title": "Midnight Taxi Hustle", "Category": "Arcade", "Image": "https://img.gamemonetize.com/yguyvscbqi3uz3ed24u7dkv3lcqkoqsn/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88583" },
+    { "Level Pack": 4, "id": "GM87277", "Title": "CatchFish &mdash; Fishing Master", "Category": "Shooting", "Image": "https://img.gamemonetize.com/t1ptdcnhy464c3bf505hck6hulsmrcd1/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87277" },
+    { "Level Pack": 4, "id": "GM88545", "Title": "Halloween Football Championship", "Category": "Sports", "Image": "https://img.gamemonetize.com/vd79gg8lfqhvmmeraa677cbugdip3n9d/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88545" },
+    { "Level Pack": 4, "id": "GM88424", "Title": "Mega Noob Sky Obby: 50 Stages", "Category": "Adventure", "Image": "https://img.gamemonetize.com/ms442gjva934142xlu33vu50lwseyryb/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88424" },
+    { "Level Pack": 4, "id": "GM88362", "Title": "GOBLOX: Grow Your Empire", "Category": "Adventure", "Image": "https://img.gamemonetize.com/4uy0ezltbjqmyhtpsq5wfup9ay606pl1/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88362" },
+    { "Level Pack": 5, "id": "GM74694", "Title": "Noob save the village", "Category": "Adventure", "Image": "https://img.gamemonetize.com/iqte67jtuwol73djk1slm4x59wqrp86y/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM74694" },
+    { "Level Pack": 5, "id": "GM88185", "Title": "Wall Rush 3D", "Category": "Racing", "Image": "https://img.gamemonetize.com/gexwkjm7xx0j31mszg9maox0z45822e0/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88185" },
+    { "Level Pack": 5, "id": "GM86552", "Title": "Obby Highest Jump Ever", "Category": "Arcade", "Image": "https://img.gamemonetize.com/013okql8w85qvv4ryz32yhm2g7oj523m/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM86552" },
+    { "Level Pack": 5, "id": "GM88447", "Title": "Curve Free Kick", "Category": "Sports", "Image": "https://img.gamemonetize.com/cqc4yfi4ntkoiojaw96r7g0zds1v1nwe/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88447" },
+    { "Level Pack": 5, "id": "GM88462", "Title": "Lumen Descent", "Category": "Arcade", "Image": "https://img.gamemonetize.com/m9lqrfb4794vvyj8eq23xjm4ha92znfv/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88462" },
+    { "Level Pack": 5, "id": "GM88445", "Title": "Swarmfront", "Category": "Arcade", "Image": "https://img.gamemonetize.com/f5y881iv8odmh0fnpx0gau7rzheiqvhn/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88445" },
+    { "Level Pack": 5, "id": "GM83675", "Title": "Scary Granny: Horror Maze Escape", "Category": "Arcade", "Image": "https://img.gamemonetize.com/ee7ik5yvf7aie3c1cl7fmxn9pgfknagt/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM83675" },
+    { "Level Pack": 5, "id": "GM86465", "Title": "Blockland Oneblock Skyblock", "Category": "Adventure", "Image": "https://img.gamemonetize.com/2c6fkw9q7vfr9nyif0pk5kgaacxvlxve/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM86465" },
+    { "Level Pack": 6, "id": "GM88527", "Title": "Boo Brew", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/xd5tjrwwkzmiu5guwpmrsq3ujqecl4k6/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88527" },
+    { "Level Pack": 6, "id": "GM88190", "Title": "Category Match Puzzle", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/hdjnpi8fq7ttz5xvpxvqxwqfsp5abknl/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88190" },
+    { "Level Pack": 6, "id": "GM88273", "Title": "mahjong master tile sort and match", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/ky6687furpi1wg13qplkwotrf7nryuhb/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88273" },
+    { "Level Pack": 6, "id": "GM88335", "Title": "Funny Gummy Characters", "Category": "Boys", "Image": "https://img.gamemonetize.com/szinh5i636m3o3euuz0at9y14w024q94/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88335" },
+    { "Level Pack": 6, "id": "GM88409", "Title": "Impostor Dominion", "Category": "Arcade", "Image": "https://img.gamemonetize.com/fkmw3px4aq50owrb1v1ipjkla8413krz/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88409" },
+    { "Level Pack": 6, "id": "GM86585", "Title": "Draw to Help", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/qd5p77bvsyubd2b3cu475u6rqkesl1ct/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM86585" },
+    { "Level Pack": 6, "id": "GM87621", "Title": "Egg Wars Battle Arena 3D", "Category": "Action", "Image": "https://img.gamemonetize.com/yfufqb69t4i85cnw5azcee4sbpc3p79s/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87621" },
+    { "Level Pack": 6, "id": "GM87499", "Title": "Pixel Jam Bus Puzzle", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/abldvggwnz8cml29k77bajnuvahr8qdo/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87499" },
+    { "Level Pack": 7, "id": "GM88383", "Title": "RICOPOP", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/r7pvlcw3rl9gtwx19j6n618qqf3rxaxo/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88383" },
+    { "Level Pack": 7, "id": "GM88010", "Title": "Try Again", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/4th3ctan31u96moxhnphksvyodbr11dd/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88010" },
+    { "Level Pack": 7, "id": "GM87901", "Title": "PushPlush", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/gic9w0nqx79mazjrsiiyqpskw9low912/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87901" },
+    { "Level Pack": 7, "id": "GM88405", "Title": "Ramp Rider Mega Bike Racing", "Category": "Sports", "Image": "https://img.gamemonetize.com/arvm2jzw8ylp05axwu6vccfynp239otc/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88405" },
+    { "Level Pack": 7, "id": "GM88371", "Title": "Dinos Rush", "Category": "Action", "Image": "https://img.gamemonetize.com/jva1zv58ct2z5pkxw3mvbblacn83nk65/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88371" },
+    { "Level Pack": 7, "id": "GM88229", "Title": "Open Rings", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/ji6mqwfgw7bw6ct081n6zcn4gnwqaemc/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88229" },
+    { "Level Pack": 7, "id": "GM88347", "Title": "Muscle Rush 3D", "Category": "Hypercasual", "Image": "https://img.gamemonetize.com/tpj7kvupr0rlgkdtbj8lm9ge6cxxrvno/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88347" },
+    { "Level Pack": 7, "id": "GM88311", "Title": "Double Boy Jump", "Category": "Arcade", "Image": "https://img.gamemonetize.com/htv574y927omensue8mm49juebyan7z1/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88311" },
+    { "Level Pack": 8, "id": "GM87592", "Title": "Pedro: Double Cross", "Category": "Shooting", "Image": "https://img.gamemonetize.com/ktwi7fg2nrapjv2ghfvowmdyb6n84hir/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87592" },
+    { "Level Pack": 8, "id": "GM87944", "Title": "Chicken Escape", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/d89z6jl1c9aqyt6ajc0idpf0nsc0mvi7/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87944" },
+    { "Level Pack": 8, "id": "GM88195", "Title": "Paint Quest Kiddo", "Category": "Girls", "Image": "https://img.gamemonetize.com/xr2kw4jncl2hdrlmx4iofdy5sp204ezb/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88195" },
+    { "Level Pack": 8, "id": "GM88223", "Title": "Spooky Vending Machine 2", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/sqgn5sbdcd658wmtwjy293c7bo7t1jon/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88223" },
+    { "Level Pack": 8, "id": "GM88384", "Title": "BEEP OUT", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/0rxkpgbp7onesdfeqpnrus1fmq5eazch/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88384" },
+    { "Level Pack": 8, "id": "GM88368", "Title": "MechaSpider: Cyber Strike", "Category": "Arcade", "Image": "https://img.gamemonetize.com/fc8akuyoy8yfcchz5ah68klc0it8jlrw/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88368" },
+    { "Level Pack": 8, "id": "GM88390", "Title": "Deadshift Halloween Night", "Category": "Racing", "Image": "https://img.gamemonetize.com/k8uclhrs5v0iabain71nu7etewdqtz7z/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88390" },
+    { "Level Pack": 8, "id": "GM88268", "Title": "stickman kombat 2d", "Category": "Boys", "Image": "https://img.gamemonetize.com/tq1a8h39i13lpvk6wm6oeuigljmorjjr/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88268" },
+    { "Level Pack": 9, "id": "GM88167", "Title": "FRAGBYTE", "Category": "Shooting", "Image": "https://img.gamemonetize.com/liqjxfwa1u3mu6xz8y3igg8l8eug6yoy/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88167" },
+    { "Level Pack": 9, "id": "GM87638", "Title": "IRONWAKE: Tank Combat", "Category": "Adventure", "Image": "https://img.gamemonetize.com/uwucxieotni7lpxfgha1mzigh0xgzc1z/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87638" },
+    { "Level Pack": 9, "id": "GM87713", "Title": "Pro Football Eleven 2027", "Category": "Sports", "Image": "https://img.gamemonetize.com/nsvqmdi6fps4dvi4a2n3yvnnvnq73ost/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87713" },
+    { "Level Pack": 9, "id": "GM88303", "Title": "Shadow Fist   Kung Fu", "Category": "Action", "Image": "https://img.gamemonetize.com/sedaehnjgi1ocu5sh27z5ue5kbz6b5iv/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88303" },
+    { "Level Pack": 9, "id": "GM88241", "Title": "Warehouse Wobble 3D", "Category": "Racing", "Image": "https://img.gamemonetize.com/sk63o0n5p8u6da2hhppi3hhnxu8kcz9s/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88241" },
+    { "Level Pack": 9, "id": "GM88138", "Title": "Tactical Response Team", "Category": "Shooting", "Image": "https://img.gamemonetize.com/b9k5ugnz2h9q9e0vhvpu8srtsnuk1g7k/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88138" },
+    { "Level Pack": 9, "id": "GM88069", "Title": "People Blaster", "Category": "Boys", "Image": "https://img.gamemonetize.com/ebnq54fc336mgcz8uifwrqdvl85w3yaw/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88069" },
+    { "Level Pack": 9, "id": "GM87943", "Title": "Taiga: Expedition", "Category": "Racing", "Image": "https://img.gamemonetize.com/bag65yz4nx78753zj10usnrz143g6ore/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87943" },
+    { "Level Pack": 10, "id": "GM87656", "Title": "Terminal Nine", "Category": "Adventure", "Image": "https://img.gamemonetize.com/p4cls1o5i8n3s3nkujt0p9ckkyrril2v/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87656" },
+    { "Level Pack": 10, "id": "GM88092", "Title": "Witchy", "Category": "Shooting", "Image": "https://img.gamemonetize.com/n46lz9ttk9nufqljp68pjwxgc6tsvk7p/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88092" },
+    { "Level Pack": 10, "id": "GM88237", "Title": "Shooter Tactical Strike", "Category": "Shooting", "Image": "https://img.gamemonetize.com/ydkvtj1zb81jhbsdjibq5mrbnvvxrqf5/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88237" },
+    { "Level Pack": 10, "id": "GM88247", "Title": "Bucket Sort 3D", "Category": "Puzzle", "Image": "https://img.gamemonetize.com/8hexdy7qsbrllhisy3qgh4rcg9e4un6h/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88247" },
+    { "Level Pack": 10, "id": "GM88233", "Title": "Steal My Egg", "Category": "Hypercasual", "Image": "https://img.gamemonetize.com/435daxjh2ot0g94cxx3oxpqk357eu2wc/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88233" },
+    { "Level Pack": 10, "id": "GM88312", "Title": "Cake Stack", "Category": "Hypercasual", "Image": "https://img.gamemonetize.com/as1m0vqqgd469nkymknac70ki6k8icgq/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88312" },
+    { "Level Pack": 10, "id": "GM88132", "Title": "Apex Combat", "Category": "Arcade", "Image": "https://img.gamemonetize.com/wsaqumyio6xu2ah2h6rf34nlbiqsceey/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM88132" },
+    { "Level Pack": 10, "id": "GM87892", "Title": "Super Chop: Forest Hero", "Category": "Multiplayer", "Image": "https://img.gamemonetize.com/3upalp17wivdlvvxawpjpnjpkz5gcgla/512x384.jpg", "Url": "https://bekeiratsoftwares.com/pages/game.html?id=GM87892" }
+  ];
+
   async function safeFetchJson(url, fallback) {
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
-      const res = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
+      const bustUrl = url.startsWith('http')
+        ? `${url}${url.includes('?') ? '&' : '?'}t=${Math.floor(Date.now() / 60000)}`
+        : url;
+      const res = await fetch(bustUrl, { signal: controller.signal, cache: 'no-store' });
       clearTimeout(timer);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.json();
@@ -578,7 +678,7 @@
         ambientAudio.play().then(() => {
           window.removeEventListener('pointerdown', unlock);
           window.removeEventListener('keydown', unlock);
-        }).catch(() => {});
+        }).catch(() => { });
       }
     };
     window.addEventListener('pointerdown', unlock);
@@ -590,7 +690,7 @@
     ambientAudio.volume = Math.max(0, Math.min(1, DeviceVars.ambientVolume / 100));
 
     if (!DeviceVars.ambientMuted && ambientAudio.src) {
-      ambientAudio.play().catch(() => {});
+      ambientAudio.play().catch(() => { });
     } else {
       ambientAudio.pause();
     }
@@ -906,10 +1006,43 @@
   }
 
   /* ============================================================================
-   * LEVEL PACKS SCREEN (10 PACKS) & LEVEL PACK GAMES SCREEN (8 CARDS)
+   * LEVEL PACKS SCREEN (10 PACKS) & LEVEL PACK GAMES SCREEN (LevelPackGames.json)
    * ========================================================================== */
   function isPackUnlocked(pack) {
     return pack.id === 1 || DeviceVars.currentScore >= pack.requiredScore;
+  }
+
+  function createClosedLockSvg() {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'pack-lock-svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const body = document.createElementNS(svgNS, 'rect');
+    body.setAttribute('x', '4');
+    body.setAttribute('y', '11'); 
+    body.setAttribute('rx', '2.2');
+    body.setAttribute('fill', 'rgba(255, 255, 255, 0.14)');
+
+    const shackle = document.createElementNS(svgNS, 'path');
+    shackle.setAttribute('d', 'M8 11V7a4 4 0 0 1 8 0v4');
+
+    const keyhole = document.createElementNS(svgNS, 'circle');
+    keyhole.setAttribute('cx', '12');
+    keyhole.setAttribute('cy', '16');
+    keyhole.setAttribute('r', '1.3');
+    keyhole.setAttribute('fill', 'currentColor');
+
+    svg.appendChild(shackle);
+    svg.appendChild(body);
+    svg.appendChild(keyhole);
+    return svg;
   }
 
   function renderLevelPacksScreen() {
@@ -926,25 +1059,6 @@
       card.className = `pack-card focusable ${unlocked ? 'unlocked' : 'locked'}`;
       card.tabIndex = 0;
 
-      const img = document.createElement('img');
-      img.className = 'pack-icon-img';
-      img.alt = `${t('packLabel')} ${pack.id}`;
-      img.loading = 'eager';
-      img.decoding = 'async';
-      img.dataset.fallbackStage = 'png';
-      img.onerror = () => {
-        if (img.dataset.fallbackStage === 'png') {
-          img.dataset.fallbackStage = 'jpg';
-          img.src = getLevelPackIconUrl(pack.id, 'jpg');
-        } else if (img.dataset.fallbackStage === 'jpg') {
-          img.dataset.fallbackStage = 'webp';
-          img.src = getLevelPackIconUrl(pack.id, 'webp');
-        } else {
-          img.style.display = 'none';
-        }
-      };
-      img.src = getLevelPackIconUrl(pack.id, 'png');
-
       const title = document.createElement('div');
       title.className = 'pack-title';
       title.textContent = `${t('packLabel')} ${pack.id}`;
@@ -955,8 +1069,35 @@
         ? t('unlockedLabel')
         : t('collectToUnlock').replace('{score}', pack.requiredScore);
 
-      card.appendChild(img);
       card.appendChild(title);
+
+      if (unlocked) {
+        const img = document.createElement('img');
+        img.className = 'pack-icon-img';
+        img.alt = `${t('packLabel')} ${pack.id}`;
+        img.loading = 'eager';
+        img.decoding = 'async';
+        img.dataset.fallbackStage = 'png';
+        img.onerror = () => {
+          if (img.dataset.fallbackStage === 'png') {
+            img.dataset.fallbackStage = 'jpg';
+            img.src = getLevelPackIconUrl(pack.id, 'jpg');
+          } else if (img.dataset.fallbackStage === 'jpg') {
+            img.dataset.fallbackStage = 'webp';
+            img.src = getLevelPackIconUrl(pack.id, 'webp');
+          } else {
+            img.style.display = 'none';
+          }
+        };
+        img.src = getLevelPackIconUrl(pack.id, 'png');
+        card.appendChild(img);
+      } else {
+        const lockSlot = document.createElement('div');
+        lockSlot.className = 'pack-lock-slot';
+        lockSlot.appendChild(createClosedLockSvg());
+        card.appendChild(lockSlot);
+      }
+
       card.appendChild(status);
 
       const handleSelect = () => {
@@ -981,19 +1122,35 @@
     });
   }
 
-  function extractPackGames(fetched, packNum) {
+  function extractPackGamesFromSource(fetched, packNum) {
     if (!fetched) return [];
+
     if (Array.isArray(fetched)) {
-      const packEntry = fetched.find(
-        (entry) => Number(entry?.pack ?? entry?.level ?? entry?.id) === packNum
-      );
-      if (packEntry && Array.isArray(packEntry.games)) {
-        return packEntry.games;
+      const flatMatches = fetched.filter((entry) => {
+        const rawPack =
+          entry?.['Level Pack'] ??
+          entry?.levelPack ??
+          entry?.pack ??
+          entry?.level ??
+          entry?.id;
+        return Number(rawPack) === packNum;
+      });
+      if (flatMatches.length > 0) {
+        return flatMatches;
       }
+
+      const nestedPack = fetched.find(
+        (entry) => Number(entry?.['Level Pack'] ?? entry?.pack ?? entry?.level ?? entry?.id) === packNum
+      );
+      if (nestedPack && Array.isArray(nestedPack.games)) {
+        return nestedPack.games;
+      }
+
       const start = (packNum - 1) * 8;
       const slice = fetched.slice(start, start + 8);
       return slice.length > 0 ? slice : fetched.slice(0, 8);
     }
+
     if (typeof fetched === 'object') {
       const directMatch =
         fetched[`LevelPack_${packNum}`] ||
@@ -1003,18 +1160,28 @@
 
       if (Array.isArray(fetched.packs)) {
         const found = fetched.packs.find(
-          (entry) => Number(entry?.pack ?? entry?.level ?? entry?.id) === packNum
+          (entry) => Number(entry?.['Level Pack'] ?? entry?.pack ?? entry?.level ?? entry?.id) === packNum
         );
         if (found && Array.isArray(found.games)) return found.games;
         if (fetched.packs[packNum - 1]?.games) return fetched.packs[packNum - 1].games;
       }
 
       if (Array.isArray(fetched.games)) {
+        const matching = fetched.games.filter((entry) => {
+          const rawPack =
+            entry?.['Level Pack'] ??
+            entry?.levelPack ??
+            entry?.pack ??
+            entry?.level;
+          return Number(rawPack) === packNum;
+        });
+        if (matching.length > 0) return matching;
         const start = (packNum - 1) * 8;
         const slice = fetched.games.slice(start, start + 8);
         return slice.length > 0 ? slice : fetched.games.slice(0, 8);
       }
     }
+
     return [];
   }
 
@@ -1029,10 +1196,12 @@
 
     const appDir = appConfig.directories?.app || 'Geography_Trivia_App';
     const candidates = [
+      `${REPO_BASE}/${encodePathSegments(appDir)}/LevelPackGames.json`,
       `${REPO_BASE}/${encodePathSegments(appDir)}/level_packs.json`,
+      `${REPO_BASE}/LevelPackGames.json`,
       `${REPO_BASE}/level_packs.json`,
-      `./${encodePathSegments(appDir)}/level_packs.json`,
-      './level_packs.json'
+      `./${encodePathSegments(appDir)}/LevelPackGames.json`,
+      './LevelPackGames.json'
     ];
 
     let fetched = null;
@@ -1044,21 +1213,38 @@
       }
     }
 
-    const gamesList = extractPackGames(fetched, packNum);
+    const gamesList = extractPackGamesFromSource(
+      fetched || (typeof EMBEDDED_LEVEL_PACK_GAMES !== 'undefined' ? EMBEDDED_LEVEL_PACK_GAMES : []),
+      packNum
+    );
+    const totalCards = Math.max(8, gamesList.length);
 
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < totalCards; i++) {
       const game = gamesList[i] || {
-        title: `${t('packLabel')} ${packNum} • Game ${i + 1}`,
-        image: '',
-        url: 'https://bekeiratsoftwares.com/pages/games.html'
+        Title: `${t('packLabel')} ${packNum} • Game ${i + 1}`,
+        Category: 'Arcade',
+        Image: '',
+        Url: 'https://bekeiratsoftwares.com/pages/games.html'
       };
+
+      const gameTitle = resolveLocalizedText(
+        game.Title ?? game.title,
+        activeLang,
+        `Game ${i + 1}`
+      );
+      const gameCategory = resolveLocalizedText(
+        game.Category ?? game.category,
+        activeLang,
+        'Arcade'
+      );
+      const rawImg = game.Image ?? game.image ?? '';
+      const imgSrc = resolveMediaAssetUrl(rawImg, 'appAssets');
+      const gameUrl = game.Url ?? game.url ?? 'https://bekeiratsoftwares.com/pages/games.html';
 
       const card = document.createElement('div');
       card.className = 'pack-game-card focusable';
       card.tabIndex = 0;
-
-      const gameTitle = resolveLocalizedText(game.title, activeLang, `Game ${i + 1}`);
-      const imgSrc = resolveMediaAssetUrl(game.image, 'appAssets');
+      card.dataset.category = gameCategory.trim().toLowerCase();
 
       const img = document.createElement('img');
       img.className = 'pack-game-thumb';
@@ -1072,15 +1258,25 @@
         img.style.display = 'none';
       }
 
+      const meta = document.createElement('div');
+      meta.className = 'pack-game-meta';
+
+      const categoryBadge = document.createElement('span');
+      categoryBadge.className = 'pack-game-category';
+      categoryBadge.textContent = gameCategory;
+
       const title = document.createElement('div');
       title.className = 'pack-game-title';
       title.textContent = gameTitle;
 
+      meta.appendChild(categoryBadge);
+      meta.appendChild(title);
+
       card.appendChild(img);
-      card.appendChild(title);
+      card.appendChild(meta);
 
       const openGame = () => {
-        openExternalLink(game.url || 'https://bekeiratsoftwares.com/pages/games.html');
+        openExternalLink(gameUrl);
       };
       card.addEventListener('click', openGame);
       card.addEventListener('keydown', (e) => {
@@ -1137,9 +1333,14 @@
       card.className = 'bonus-card focusable';
       card.tabIndex = 0;
 
-      const gameTitle = resolveLocalizedText(game.title, activeLang, `${t('bonusGames')} #${i + 1}`);
-      const gameDesc = resolveLocalizedText(game.description, activeLang, '');
-      const imgSrc = resolveMediaAssetUrl(game.image, 'BonusGamesIcons');
+      const gameTitle = resolveLocalizedText(
+        game.title ?? game.Title,
+        activeLang,
+        `${t('bonusGames')} #${i + 1}`
+      );
+      const gameDesc = resolveLocalizedText(game.description ?? game.Description, activeLang, '');
+      const imgSrc = resolveMediaAssetUrl(game.image ?? game.Image, 'BonusGamesIcons');
+      const gameUrl = game.url ?? game.Url ?? 'https://bekeiratsoftwares.com/pages/games.html';
 
       const topRow = document.createElement('div');
       topRow.className = 'bonus-card-top';
@@ -1176,7 +1377,7 @@
       const openGame = () => {
         if (game.isPlaceholder) return;
         markMissionComplete('m2');
-        openExternalLink(game.url || 'https://bekeiratsoftwares.com/pages/games.html');
+        openExternalLink(gameUrl);
       };
       card.addEventListener('click', openGame);
       card.addEventListener('keydown', (e) => {
@@ -1576,7 +1777,7 @@
     requestAnimationFrame(loop120Fps);
 
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch(() => { });
     }
   }
 

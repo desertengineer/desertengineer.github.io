@@ -118,9 +118,9 @@
       "folder": "Apps/GeoTrivia",
       "detailPage": "Apps/GeoTrivia/index.html",
       "privacyPolicy": "",
-      "icon": "assets/App_icon.png",
-      "thumbnail": "assets/Featured_1024x500.png",
-      "banner": "assets/Featured_1024x500.png",
+      "icon": "Apps/GeoTrivia/assets/App_icon.png",
+      "thumbnail": "Apps/GeoTrivia/assets/Featured_1024x500.png",
+      "banner": "Apps/GeoTrivia/assets/Featured_1024x500.png",
       "play": {
         "available": true,
         "url": "Apps/GeoTrivia/index.html"
