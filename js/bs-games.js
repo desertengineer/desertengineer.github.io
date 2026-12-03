@@ -232,7 +232,7 @@
                     </div>
                     <a href="${escapeHtml(detailUrl(game.id))}" class="sm:w-1/2 w-full rounded-2xl overflow-hidden border border-blue-400/30 bg-slate-950 block">
                         <img src="${escapeHtml(img)}" alt="${escapeHtml(game.title)}" width="640" height="400" loading="lazy" decoding="async"
-                            class="w-full h-48 sm:h-full object-cover"
+                            class="w-full h-40 sm:h-full object-cover"
                             onerror="this.src='${siteRoot()}assets/gamepad.svg'">
                     </a>
                 </div>
