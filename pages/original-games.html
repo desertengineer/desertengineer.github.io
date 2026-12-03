@@ -74,7 +74,7 @@
 </head>
 
 <body class="bg-[#0b0f19] text-gray-100 flex flex-col min-h-screen antialiased">
-        <nav class="navbar px-4 md:px-8 py-4 flex flex-wrap items-center justify-between">
+    <nav class="navbar px-4 md:px-8 py-4 flex flex-wrap items-center justify-between">
         <a href="../index.html"
             class="flex items-center gap-3 text-2xl font-bold tracking-wider text-blue-400 hover:text-blue-300 transition-colors">
             <img src="../assets/Bekeirat-Software-120x120.png" alt="Bekeirat Software logo"
@@ -136,7 +136,8 @@
                         aria-label="Search in-house games"
                         class="w-full bg-slate-900/90 border border-slate-700 focus:border-indigo-500 rounded-xl pl-11 pr-4 py-3 text-sm text-gray-200 placeholder-gray-500 outline-none transition-colors">
                 </div>
-                <span class="text-xs text-gray-400 font-mono bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 self-start">
+                <span
+                    class="text-xs text-gray-400 font-mono bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 self-start">
                     <span id="bs-games-count">0</span> game(s)
                 </span>
             </div>
@@ -180,7 +181,8 @@
         aria-modal="true" aria-label="Live game player">
         <div id="bs-play-stage"
             class="relative w-full h-full max-w-5xl mx-auto rounded-2xl overflow-hidden border border-indigo-500/40 bg-slate-950 shadow-2xl flex flex-col">
-            <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-900 border-b border-slate-800 shrink-0">
+            <div
+                class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-900 border-b border-slate-800 shrink-0">
                 <span id="bs-play-title" class="text-sm font-bold text-gray-200 truncate">Game</span>
                 <div class="flex items-center gap-2 shrink-0">
                     <button id="bs-play-maximize" type="button"
@@ -195,7 +197,8 @@
                     </button>
                 </div>
             </div>
-            <iframe id="bs-play-frame" src="about:blank" title="Live game player" class="w-full flex-1 border-0 bg-black"
+            <iframe id="bs-play-frame" src="about:blank" title="Live game player"
+                class="w-full flex-1 border-0 bg-black"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                 allowfullscreen></iframe>
         </div>
@@ -214,6 +217,26 @@
         });
     </script>
     <script defer src="../js/bs-games.js"></script>
+    <!-- Start of ad networks scripts-->
+    <div id="inmobi-sdk-container" style="position: relative;"></div>
+    <!----->
+    <script type="text/javascript">
+        aclib.runVideoSlider({
+            zoneId: '12517310',
+        });
+    </script>
+    <!-- Start of ad networks scripts-->
+    <div id="inmobi-sdk-container" style="position: relative;"></div>
+    <!----->
+    <script type="text/javascript">
+        aclib.runVideoSlider({
+            zoneId: '12517310',
+        });
+    </script>
+    <!---gtaroads.net-->
+    <script type="text/javascript"
+        src="https://basekolprad.com/serve/integration/banner.js?token=798a0405a4599e3dd14f077a34f4bb0c&size={BANNER_SIZE_EX_728x90}"></script>
+    <!-- End of ad networks scripts-->
 </body>
 
 </html>
