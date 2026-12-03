@@ -107,16 +107,20 @@
     version: '1.0',
     defaultLanguage: 'En',
     supportedLanguages: ['En', 'Es', 'Fr', 'Ar'],
+    localDirectories: {
+      jsons: 'jsons',
+      assets: 'assets'
+    },
     directories: {
-      app: 'Geography_Trivia_App',
-      appAssets: 'Geography_Trivia_App/assets',
-      bonusGamesIcons: 'Geography_Trivia_App/BonusGamesIcons',
       commons: 'Commons',
       audio: 'Commons/Audio',
       backgrounds: 'Commons/Backgrounds',
       langFlags: 'Commons/LangFlags',
-      achievements: 'Commons/Achievements',
+      levelIcons: 'Commons/LevelIcons',
       levelPacksIcons: 'Commons/LevelPacksIcons',
+      bonusGamesIcons: 'Commons/BonusGamesIcons',
+      missionsIcons: 'Commons/MissionsIcons',
+      rewardIcons: 'Commons/RewardIcons',
       topics: 'Topics'
     },
     assets: {
@@ -135,6 +139,7 @@
       ambientMute: 'Ambient Music',
       sfxVolume: 'SFX Volume',
       ambientVolume: 'Ambient Volume',
+      aboutUs: 'About Us',
       ourGames: 'Our Games',
       privacyPolicy: 'Privacy Policy',
       selectLanguage: 'Select Language',
@@ -160,7 +165,20 @@
       statusCompleted: 'Completed',
       statusPending: 'In Progress',
       personalBest: 'YOUR BEST SCORE',
-      maxLevel: 'MAX LEVEL REACHED'
+      maxLevel: 'MAX LEVEL REACHED',
+      topics: {
+        landmarks: 'Landmarks',
+        flags: 'Flags',
+        capitals: 'Capitals',
+        logos: 'Logos',
+        people: 'People',
+        players: 'Players'
+      },
+      levelProgress: 'Level {level}: {current}/{total}',
+      levelClearedBonus: '🏆 Level {level} Cleared! +{bonus} bonus {score}',
+      levelCompletedAllTopics: 'Level {level} completed across all topics!',
+      missionCompleteToast: '🎯 Mission complete! +{points} {score}',
+      tvBypassToast: '📺 Video ad complete: Question bypassed.'
     },
     Es: {
       appTitle: 'TRIVIA GEOGRÁFICA',
@@ -169,6 +187,7 @@
       ambientMute: 'Música Ambiental',
       sfxVolume: 'Volumen SFX',
       ambientVolume: 'Volumen Ambiental',
+      aboutUs: 'Sobre Nosotros',
       ourGames: 'Nuestros Juegos',
       privacyPolicy: 'Política de Privacidad',
       selectLanguage: 'Seleccionar Idioma',
@@ -194,7 +213,20 @@
       statusCompleted: 'Completada',
       statusPending: 'En progreso',
       personalBest: 'MEJOR PUNTUACIÓN',
-      maxLevel: 'NIVEL MÁXIMO'
+      maxLevel: 'NIVEL MÁXIMO',
+      topics: {
+        landmarks: 'Monumentos',
+        flags: 'Banderas',
+        capitals: 'Capitales',
+        logos: 'Logotipos',
+        people: 'Personas',
+        players: 'Jugadores'
+      },
+      levelProgress: 'Nivel {level}: {current}/{total}',
+      levelClearedBonus: '🏆 ¡Nivel {level} completado! +{bonus} {score} extra',
+      levelCompletedAllTopics: '¡Nivel {level} completado en todos los temas!',
+      missionCompleteToast: '🎯 ¡Misión completada! +{points} {score}',
+      tvBypassToast: '📺 Anuncio completado: Pregunta omitida.'
     },
     Fr: {
       appTitle: 'TRIVIA GÉOGRAPHIE',
@@ -203,6 +235,7 @@
       ambientMute: 'Musique Ambiante',
       sfxVolume: 'Volume SFX',
       ambientVolume: 'Volume Ambiant',
+      aboutUs: 'À Propos',
       ourGames: 'Nos Jeux',
       privacyPolicy: 'Politique de Confidentialité',
       selectLanguage: 'Choisir la Langue',
@@ -228,7 +261,20 @@
       statusCompleted: 'Terminée',
       statusPending: 'En cours',
       personalBest: 'MEILLEUR SCORE',
-      maxLevel: 'NIVEAU MAX'
+      maxLevel: 'NIVEAU MAX',
+      topics: {
+        landmarks: 'Monuments',
+        flags: 'Drapeaux',
+        capitals: 'Capitales',
+        logos: 'Logos',
+        people: 'Personnalités',
+        players: 'Joueurs'
+      },
+      levelProgress: 'Niveau {level} : {current}/{total}',
+      levelClearedBonus: '🏆 Niveau {level} réussi ! +{bonus} {score} bonus',
+      levelCompletedAllTopics: 'Niveau {level} terminé sur tous les thèmes !',
+      missionCompleteToast: '🎯 Mission terminée ! +{points} {score}',
+      tvBypassToast: '📺 Vidéo terminée : Question passée.'
     },
     Ar: {
       appTitle: 'تريفيا الجغرافيا',
@@ -237,6 +283,7 @@
       ambientMute: 'الموسيقى الخلفية',
       sfxVolume: 'مستوى المؤثرات',
       ambientVolume: 'مستوى الموسيقى',
+      aboutUs: 'من نحن',
       ourGames: 'ألعابنا',
       privacyPolicy: 'سياسة الخصوصية',
       selectLanguage: 'اختر اللغة',
@@ -262,12 +309,26 @@
       statusCompleted: 'مكتملة',
       statusPending: 'قيد التنفيذ',
       personalBest: 'أعلى نقاطك',
-      maxLevel: 'أقصى مستوى'
+      maxLevel: 'أقصى مستوى',
+      topics: {
+        landmarks: 'المعالم',
+        flags: 'الأعلام',
+        capitals: 'العواصم',
+        logos: 'الشعارات',
+        people: 'شخصيات',
+        players: 'لاعبون'
+      },
+      levelProgress: 'المستوى {level}: {current}/{total}',
+      levelClearedBonus: '🏆 تم إنهاء المستوى {level}! +{bonus} {score} إضافية',
+      levelCompletedAllTopics: 'تم إكمال المستوى {level} في جميع المواضيع!',
+      missionCompleteToast: '🎯 اكتملت المهمة! +{points} {score}',
+      tvBypassToast: '📺 اكتمل الإعلان: تم تخطي السؤال.'
     }
   };
 
   let appConfig = structuredClone(DEFAULT_APP_JSON);
   let stringsTable = structuredClone(DEFAULT_STRINGS);
+  let missionsManifest = null;
   let activeLang = 'En';
   let activePackNumber = 1;
 
@@ -361,7 +422,7 @@
   }
 
   function capitalizeTopic(topic) {
-    return topic.charAt(0).toUpperCase() + topic.slice(1).toLowerCase();
+    return String(topic || '').charAt(0).toUpperCase() + String(topic || '').slice(1).toLowerCase();
   }
 
   function encodeSeg(seg) {
@@ -381,6 +442,26 @@
     const textarea = document.createElement('textarea');
     textarea.innerHTML = str;
     return textarea.value;
+  }
+
+  function getLocalJsonUrl(fileName) {
+    const jsonsDir = appConfig.localDirectories?.jsons || 'jsons';
+    return `./${encodePathSegments(jsonsDir)}/${encodeSeg(fileName)}`;
+  }
+
+  function getLocalAssetUrl(fileName) {
+    if (!fileName) return '';
+    const trimmed = String(fileName).trim();
+    if (
+      /^https?:\/\//i.test(trimmed) ||
+      trimmed.startsWith('./') ||
+      trimmed.startsWith('../') ||
+      trimmed.startsWith('data:')
+    ) {
+      return trimmed;
+    }
+    const assetsDir = appConfig.localDirectories?.assets || 'assets';
+    return `./${encodePathSegments(assetsDir)}/${encodePathSegments(trimmed)}`;
   }
 
   function getCommonsAudioUrl(fileName) {
@@ -429,6 +510,17 @@
     return fallback;
   }
 
+  function getTopicLabel(topicSlug, lang = activeLang) {
+    const slug = String(topicSlug || '').toLowerCase();
+    const fromTable =
+      stringsTable?.[lang]?.topics?.[slug] ||
+      stringsTable?.[lang]?.[`topic_${slug}`] ||
+      DEFAULT_STRINGS?.[lang]?.topics?.[slug] ||
+      DEFAULT_STRINGS?.En?.topics?.[slug];
+    if (fromTable) return decodeHtmlEntities(String(fromTable));
+    return capitalizeTopic(slug);
+  }
+
   function resolveMediaAssetUrl(imagePath, defaultSubdir = 'BonusGamesIcons') {
     if (!imagePath) return '';
     const trimmed = String(imagePath).trim();
@@ -441,12 +533,14 @@
     ) {
       return trimmed;
     }
-    const appDir = appConfig.directories?.app || 'Geography_Trivia_App';
-    const configuredDir =
+    if (defaultSubdir === 'localAssets') {
+      return getLocalAssetUrl(trimmed);
+    }
+    const repoSubdir =
       defaultSubdir === 'BonusGamesIcons'
-        ? appConfig.directories?.bonusGamesIcons || `${appDir}/BonusGamesIcons`
-        : appConfig.directories?.appAssets || `${appDir}/assets`;
-    return `${REPO_BASE}/${encodePathSegments(configuredDir)}/${encodePathSegments(trimmed)}`;
+        ? appConfig.directories?.bonusGamesIcons || 'Commons/BonusGamesIcons'
+        : appConfig.directories?.missionsIcons || 'Commons/MissionsIcons';
+    return `${REPO_BASE}/${encodePathSegments(repoSubdir)}/${encodePathSegments(trimmed)}`;
   }
 
   /* ============================================================================
@@ -740,6 +834,14 @@
     return langDict[key] ?? langFallback[key] ?? enFallback[key] ?? key;
   }
 
+  function tf(key, params = {}) {
+    let template = t(key);
+    Object.entries(params).forEach(([k, v]) => {
+      template = template.replaceAll(`{${k}}`, String(v));
+    });
+    return template;
+  }
+
   function applyLanguage(langCode) {
     activeLang = LANGUAGE_META[langCode] ? langCode : 'En';
     const meta = LANGUAGE_META[activeLang];
@@ -894,8 +996,11 @@
     const queue = getActiveLevelQueue();
     const idx = levelCursor[lvl] || 0;
 
-    document.getElementById('level-progress-label').textContent =
-      `Level ${lvl}: ${Math.min(idx + 1, queue.length)}/${queue.length}`;
+    document.getElementById('level-progress-label').textContent = tf('levelProgress', {
+      level: lvl,
+      current: Math.min(idx + 1, queue.length),
+      total: queue.length
+    });
 
     if (!queue.length) {
       document.getElementById('question-prompt').textContent = t('loadingQuiz');
@@ -906,7 +1011,7 @@
     warmQueueImages(queue, idx + 1);
     applyBackgroundTheme(q.topic);
 
-    document.getElementById('play-topic-badge').textContent = capitalizeTopic(q.topic);
+    document.getElementById('play-topic-badge').textContent = getTopicLabel(q.topic, activeLang);
     document.getElementById('question-prompt').textContent = q.prompt;
 
     await mountQuestionImage(q.resolvedImage);
@@ -937,9 +1042,15 @@
         DeviceVars.completedLevels.push(lvl);
         DeviceVars.levelBonusPoints += bonus;
         syncPlayerScore(DeviceVars.currentScore + bonus, lvl);
-        showToast(`🏆 Level ${lvl} Cleared! +${bonus} bonus pts`);
+        showToast(
+          tf('levelClearedBonus', {
+            level: lvl,
+            bonus,
+            score: t('score')
+          })
+        );
       } else {
-        showToast(`Level ${lvl} completed across all topics!`);
+        showToast(tf('levelCompletedAllTopics', { level: lvl }));
       }
 
       markMissionComplete('m5');
@@ -995,7 +1106,7 @@
     playSfx(580, 'triangle', 0.12);
 
     triggerAdPlaceholder(AD_CONFIG.bypassQuestionAd, () => {
-      showToast('📺 Video ad complete: Question bypassed.');
+      showToast(t('tvBypassToast'));
       advanceAfterQuestion(AD_CONFIG.bypassQuestionAd.pointDeltaOnBypass);
     });
   }
@@ -1026,7 +1137,9 @@
 
     const body = document.createElementNS(svgNS, 'rect');
     body.setAttribute('x', '4');
-    body.setAttribute('y', '11'); 
+    body.setAttribute('y', '11');
+    body.setAttribute('width', '16');
+    body.setAttribute('height', '10');
     body.setAttribute('rx', '2.2');
     body.setAttribute('fill', 'rgba(255, 255, 255, 0.14)');
 
@@ -1194,29 +1307,8 @@
 
     grid.innerHTML = '';
 
-    const appDir = appConfig.directories?.app || 'Geography_Trivia_App';
-    const candidates = [
-      `${REPO_BASE}/${encodePathSegments(appDir)}/LevelPackGames.json`,
-      `${REPO_BASE}/${encodePathSegments(appDir)}/level_packs.json`,
-      `${REPO_BASE}/LevelPackGames.json`,
-      `${REPO_BASE}/level_packs.json`,
-      `./${encodePathSegments(appDir)}/LevelPackGames.json`,
-      './LevelPackGames.json'
-    ];
-
-    let fetched = null;
-    for (const url of candidates) {
-      const res = await safeFetchJson(url, null);
-      if (res) {
-        fetched = res;
-        break;
-      }
-    }
-
-    const gamesList = extractPackGamesFromSource(
-      fetched || (typeof EMBEDDED_LEVEL_PACK_GAMES !== 'undefined' ? EMBEDDED_LEVEL_PACK_GAMES : []),
-      packNum
-    );
+    const fetched = await safeFetchJson(getLocalJsonUrl('LevelPackGames.json'), null);
+    const gamesList = extractPackGamesFromSource(fetched || EMBEDDED_LEVEL_PACK_GAMES, packNum);
     const totalCards = Math.max(8, gamesList.length);
 
     for (let i = 0; i < totalCards; i++) {
@@ -1238,7 +1330,7 @@
         'Arcade'
       );
       const rawImg = game.Image ?? game.image ?? '';
-      const imgSrc = resolveMediaAssetUrl(rawImg, 'appAssets');
+      const imgSrc = resolveMediaAssetUrl(rawImg, 'localAssets');
       const gameUrl = game.Url ?? game.url ?? 'https://bekeiratsoftwares.com/pages/games.html';
 
       const card = document.createElement('div');
@@ -1294,21 +1386,9 @@
    * BONUS GAMES, MISSIONS (COLORED DIMENSIONS) & LEADERBOARD
    * ========================================================================== */
   async function fetchBonusGamesList() {
-    const appDir = appConfig.directories?.app || 'Geography_Trivia_App';
-    const primaryTopic = appConfig.selectedTopics?.[0] || 'landmarks';
-    const candidates = [
-      `${REPO_BASE}/${encodePathSegments(appDir)}/bonus_games.json`,
-      `${REPO_BASE}/bonus_games.json`,
-      `${REPO_BASE}/${encodePathSegments(appConfig.directories.topics)}/${encodeSeg(primaryTopic)}/bonus_games.json`,
-      `./${encodePathSegments(appDir)}/bonus_games.json`,
-      './bonus_games.json'
-    ];
-
-    for (const url of candidates) {
-      const fetched = await safeFetchJson(url, null);
-      if (Array.isArray(fetched) && fetched.length > 0) return fetched;
-      if (Array.isArray(fetched?.games) && fetched.games.length > 0) return fetched.games;
-    }
+    const fetched = await safeFetchJson(getLocalJsonUrl('bonus_games.json'), null);
+    if (Array.isArray(fetched) && fetched.length > 0) return fetched;
+    if (Array.isArray(fetched?.games) && fetched.games.length > 0) return fetched.games;
     return [];
   }
 
@@ -1400,7 +1480,12 @@
       saveDeviceVars();
       updateHud();
       renderMissionsScreen();
-      showToast(`🎯 Mission complete! +${pts} ${t('score')}`);
+      showToast(
+        tf('missionCompleteToast', {
+          points: pts,
+          score: t('score')
+        })
+      );
     }
   }
 
@@ -1413,7 +1498,18 @@
     const doneCount = items.filter((m) => m.completed).length;
     document.getElementById('missions-progress-badge').textContent = `${doneCount} / 6`;
 
+    const manifestItems = Array.isArray(missionsManifest?.missions) ? missionsManifest.missions : [];
+
     items.forEach((m) => {
+      const metaMission = manifestItems.find((entry) => entry.id === m.id);
+      const missionTitle = metaMission?.title
+        ? resolveLocalizedText(metaMission.title, activeLang, t(m.titleKey))
+        : t(m.titleKey);
+      const missionDesc = metaMission?.description
+        ? resolveLocalizedText(metaMission.description, activeLang, '')
+        : '';
+      const targetScreen = metaMission?.targetScreen || 'screen-play';
+
       const strip = document.createElement('div');
       strip.className = 'mission-strip';
 
@@ -1425,9 +1521,11 @@
 
       const info = document.createElement('div');
       info.className = 'mission-info';
+      const statusText = m.completed ? t('statusCompleted') : t('statusPending');
+      const subtitleText = missionDesc ? `${missionDesc} • ${statusText}` : statusText;
       info.innerHTML = `
-        <div class="mission-title">${t(m.titleKey)}</div>
-        <div class="mission-status">${m.completed ? t('statusCompleted') : t('statusPending')}</div>
+        <div class="mission-title">${missionTitle}</div>
+        <div class="mission-status">${subtitleText}</div>
       `;
 
       const rewardBadge = document.createElement('span');
@@ -1439,7 +1537,7 @@
       btn.textContent = m.completed ? t('missionDone') : t('missionGo');
       btn.addEventListener('click', () => {
         playSfx(560, 'sine', 0.1);
-        if (!m.completed) navigateTo('screen-play');
+        if (!m.completed) navigateTo(targetScreen);
       });
 
       strip.appendChild(thumb);
@@ -1741,30 +1839,42 @@
     initFlyingIcons();
     bindEvents();
 
-    const remoteApp = await safeFetchJson(`${REPO_BASE}/Geography_Trivia_App/app.json`, DEFAULT_APP_JSON);
+    const localApp = await safeFetchJson('./jsons/app.json', DEFAULT_APP_JSON);
     appConfig = {
       ...DEFAULT_APP_JSON,
-      ...(remoteApp || {}),
-      directories: { ...DEFAULT_APP_JSON.directories, ...(remoteApp?.directories || {}) },
-      assets: { ...DEFAULT_APP_JSON.assets, ...(remoteApp?.assets || {}) }
+      ...(localApp || {}),
+      localDirectories: {
+        ...DEFAULT_APP_JSON.localDirectories,
+        ...(localApp?.localDirectories || {})
+      },
+      directories: {
+        ...DEFAULT_APP_JSON.directories,
+        ...(localApp?.directories || {})
+      },
+      assets: {
+        ...DEFAULT_APP_JSON.assets,
+        ...(localApp?.assets || {})
+      }
     };
 
-    const remoteStrings = await safeFetchJson(
-      `${REPO_BASE}/${encodePathSegments(appConfig.directories.app)}/strings.json`,
-      DEFAULT_STRINGS
-    );
-    stringsTable = { ...DEFAULT_STRINGS, ...(remoteStrings || {}) };
+    const [localStrings, localMissions] = await Promise.all([
+      safeFetchJson(getLocalJsonUrl('strings.json'), DEFAULT_STRINGS),
+      safeFetchJson(getLocalJsonUrl('missions.json'), null)
+    ]);
 
-    applyLanguage('En');
+    stringsTable = { ...DEFAULT_STRINGS, ...(localStrings || {}) };
+    missionsManifest = localMissions;
+
+    applyLanguage(appConfig.defaultLanguage || 'En');
 
     const heroImg = document.getElementById('hero-app-icon');
-    if (appConfig.assets?.appIcon) {
-      heroImg.src = `${REPO_BASE}/${encodePathSegments(appConfig.directories.appAssets)}/${encodeSeg(appConfig.assets.appIcon)}`;
+    if (heroImg && appConfig.assets?.appIcon) {
+      heroImg.src = getLocalAssetUrl(appConfig.assets.appIcon);
     }
 
     const favEl = document.getElementById('dynamic-favicon');
     if (favEl && appConfig.assets?.favIcon) {
-      favEl.href = `${REPO_BASE}/${encodePathSegments(appConfig.directories.appAssets)}/${encodeSeg(appConfig.assets.favIcon)}`;
+      favEl.href = getLocalAssetUrl(appConfig.assets.favIcon);
     }
 
     ambientAudio.src = getCommonsAudioUrl(appConfig.assets?.ambientMusic || 'ambient1.mp3');
