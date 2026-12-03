@@ -87,7 +87,7 @@ button, input {
     background-color: #0f172a;
     background-size: cover;
     background-position: center;
-    min-height: 320px;
+    min-height: 220px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -109,7 +109,7 @@ button, input {
     display: flex;
     justify-content: center;
     gap: 0.5rem;
-    padding-top: 1rem;
+    padding-top: 0.65rem;
 }
 
 .hero-dot {
@@ -161,6 +161,15 @@ button, input {
 
 .hero-arrow-right {
     right: 0.5rem;
+}
+
+/* Collapse the gap before the content sections while the ad slot is empty. */
+#inmobi-ad-container + section {
+    margin-top: 0;
+}
+
+#inmobi-ad-container:not(:empty) + section {
+    margin-top: 1.5rem;
 }
 
 @media (max-width: 640px) {
@@ -242,7 +251,7 @@ button, input {
     }
 
     .hero-banner {
-        min-height: 260px;
+        min-height: 200px;
     }
 
     .hero-banner h1 {
@@ -264,7 +273,7 @@ button, input {
     }
 
     .hero-banner {
-        min-height: 220px;
+        min-height: 170px;
     }
 
     .hero-banner h1 {
