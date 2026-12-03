@@ -14,11 +14,20 @@
       ],
       "genre": "Puzzle / Strategy",
       "category": "Puzzle",
-      "tags": ["puzzle", "strategy", "blocks", "brain", "offline"],
+      "tags": [
+        "puzzle",
+        "strategy",
+        "blocks",
+        "brain",
+        "offline"
+      ],
       "version": "1.1.0",
       "releaseDate": "2026-01-10",
       "rating": "Everyone",
-      "languages": ["English", "Arabic"],
+      "languages": [
+        "English",
+        "Arabic"
+      ],
       "featured": true,
       "playOnline": true,
       "orientation": "portrait",
@@ -33,25 +42,80 @@
         "url": "Apps/EnBlocks2026/play/index.html"
       },
       "screenshots": [
-        { "src": "Apps/EnBlocks2026/assets/screenshot-1-1366x768.png", "alt": "Magic Block Blitz 2026 gameplay screen" },
-        { "src": "Apps/EnBlocks2026/assets/screenshot-2-1366x768.png", "alt": "Magic Block Blitz 2026 gameplay screen 2" },
-        { "src": "Apps/EnBlocks2026/assets/screenshot-3-1366x768.png", "alt": "Magic Block Blitz 2026 gameplay screen 3" },
-        { "src": "Apps/EnBlocks2026/assets/screenshot-10-768x1366.png", "alt": "Magic Block Blitz 2026 portrait mode" }
+        {
+          "src": "Apps/EnBlocks2026/assets/screenshot-1-1366x768.png",
+          "alt": "Magic Block Blitz 2026 gameplay screen"
+        },
+        {
+          "src": "Apps/EnBlocks2026/assets/screenshot-2-1366x768.png",
+          "alt": "Magic Block Blitz 2026 gameplay screen 2"
+        },
+        {
+          "src": "Apps/EnBlocks2026/assets/screenshot-3-1366x768.png",
+          "alt": "Magic Block Blitz 2026 gameplay screen 3"
+        },
+        {
+          "src": "Apps/EnBlocks2026/assets/screenshot-10-768x1366.png",
+          "alt": "Magic Block Blitz 2026 portrait mode"
+        }
       ],
       "trailers": [
-        { "title": "Brain Training", "url": "https://www.dropbox.com/scl/fi/f26cy7yticae9juwnnzic/Brain-Training-1.mp4?rlkey=tiy6ge2bl0t5pxb699dd3p6sv&st=xw070pjk&raw=1" },
-        { "title": "Satisfying Combo", "url": "https://www.dropbox.com/scl/fi/qcwccxl3ry6p40ezjdpwq/Satisfying-Combo.mp4?rlkey=tluiwjml9z222p36gw5vsfbzk&st=t4m6s3t0&raw=1" }
+        {
+          "title": "Brain Training",
+          "url": "https://www.dropbox.com/scl/fi/f26cy7yticae9juwnnzic/Brain-Training-1.mp4?rlkey=tiy6ge2bl0t5pxb699dd3p6sv&st=xw070pjk&raw=1"
+        },
+        {
+          "title": "Satisfying Combo",
+          "url": "https://www.dropbox.com/scl/fi/qcwccxl3ry6p40ezjdpwq/Satisfying-Combo.mp4?rlkey=tluiwjml9z222p36gw5vsfbzk&st=t4m6s3t0&raw=1"
+        }
       ],
       "features": [
-        { "icon": "🎮", "title": "Classic & Blitz Modes", "text": "Play at your own pace in Classic Mode or race against the clock in Blitz Mode." },
-        { "icon": "🏆", "title": "Satisfying Combos", "text": "Clear multiple lines simultaneously to trigger spectacular magic visual effects and score multipliers." },
-        { "icon": "🧠", "title": "Brain-Boosting Puzzles", "text": "Easy to learn, but challenging to master! Train your focus and logic with every drop." },
-        { "icon": "🔗", "title": "Offline Play", "text": "No Wi-Fi or active internet connection required — enjoy puzzle fun anytime." }
+        {
+          "icon": "🎮",
+          "title": "Classic & Blitz Modes",
+          "text": "Play at your own pace in Classic Mode or race against the clock in Blitz Mode."
+        },
+        {
+          "icon": "🏆",
+          "title": "Satisfying Combos",
+          "text": "Clear multiple lines simultaneously to trigger spectacular magic visual effects and score multipliers."
+        },
+        {
+          "icon": "🧠",
+          "title": "Brain-Boosting Puzzles",
+          "text": "Easy to learn, but challenging to master! Train your focus and logic with every drop."
+        },
+        {
+          "icon": "🔗",
+          "title": "Offline Play",
+          "text": "No Wi-Fi or active internet connection required — enjoy puzzle fun anytime."
+        }
       ],
       "stores": [
-        { "platform": "android", "type": "download", "label": "Download Android APK", "url": "https://github.com/desertengineer/releases/raw/main/MagicBlockBlitz2026.apk" },
-        { "platform": "windows", "type": "store", "label": "Get on Microsoft Store", "url": "https://apps.microsoft.com/detail/9ngnkgg8dfqz" },
-        { "platform": "itch", "type": "store", "label": "Play or Buy on Itch.io", "url": "https://mawlay.itch.io/en-blocks-2026" }
+        {
+          "platform": "android",
+          "type": "download",
+          "label": "Download Android APK",
+          "url": "https://desertengineer.github.io/Apps/EnBlocks2026/EnBlocks2026.apk"
+        },
+        {
+          "platform": "windows",
+          "type": "store",
+          "label": "Get on Microsoft Store",
+          "url": "https://apps.microsoft.com/detail/9ngnkgg8dfqz"
+        },
+        {
+          "platform": "itch",
+          "type": "store",
+          "label": "Play or Buy on Itch.io",
+          "url": "https://mawlay.itch.io/en-blocks-2026"
+        },
+        {
+          "platform": "apkpure",
+          "type": "store",
+          "label": "Download from ApkPure",
+          "url": "https://apkpure.com/p/com.bekeirataapps.magicblitzblitz2026"
+        }
       ]
     },
     {
@@ -65,11 +129,20 @@
       ],
       "genre": "Puzzle",
       "category": "Puzzle",
-      "tags": ["puzzle", "numbers", "2048", "casual", "offline"],
+      "tags": [
+        "puzzle",
+        "numbers",
+        "2048",
+        "casual",
+        "offline"
+      ],
       "version": "1.0.0",
       "releaseDate": "2025-11-01",
       "rating": "Everyone",
-      "languages": ["English", "Arabic"],
+      "languages": [
+        "English",
+        "Arabic"
+      ],
       "featured": false,
       "playOnline": true,
       "orientation": "portrait",
@@ -84,22 +157,56 @@
         "url": "Apps/EnTiles2048/play/index.html"
       },
       "screenshots": [
-        { "src": "Apps/EnTiles2048/assets/Screenshot-1.png", "alt": "Tile Master 2048 gameplay screen" },
-        { "src": "Apps/EnTiles2048/assets/Screenshot-2.png", "alt": "Tile Master 2048 gameplay screen 2" },
-        { "src": "Apps/EnTiles2048/assets/Screenshot-3.png", "alt": "Tile Master 2048 gameplay screen 3" }
+        {
+          "src": "Apps/EnTiles2048/assets/Screenshot-1.png",
+          "alt": "Tile Master 2048 gameplay screen"
+        },
+        {
+          "src": "Apps/EnTiles2048/assets/Screenshot-2.png",
+          "alt": "Tile Master 2048 gameplay screen 2"
+        },
+        {
+          "src": "Apps/EnTiles2048/assets/Screenshot-3.png",
+          "alt": "Tile Master 2048 gameplay screen 3"
+        }
       ],
       "trailers": [],
       "features": [
-        { "icon": "🔢", "title": "Classic 2048 Rules", "text": "Merge matching tiles and grow your board to reach the 2048 tile and beyond." },
-        { "icon": "📱", "title": "Touch & Keyboard", "text": "Play with swipes on mobile or arrow keys on desktop." },
-        { "icon": "🔗", "title": "Offline Play", "text": "Fully playable without an internet connection." }
+        {
+          "icon": "🔢",
+          "title": "Classic 2048 Rules",
+          "text": "Merge matching tiles and grow your board to reach the 2048 tile and beyond."
+        },
+        {
+          "icon": "📱",
+          "title": "Touch & Keyboard",
+          "text": "Play with swipes on mobile or arrow keys on desktop."
+        },
+        {
+          "icon": "🔗",
+          "title": "Offline Play",
+          "text": "Fully playable without an internet connection."
+        }
       ],
-      "stores": []
+      "stores": [
+        {
+          "platform": "android",
+          "type": "download",
+          "label": "Download Android APK",
+          "url": "https://desertengineer.github.io/Apps/EnTiles2048/EnTiles2048.apk"
+        },
+        {
+          "platform": "windows",
+          "type": "store",
+          "label": "Get on Microsoft Store",
+          "url": "https://apps.microsoft.com/detail/9pg05d6rsp67"
+        }
+      ]
     },
     {
       "id": "BS003",
       "slug": "geotrivia",
-      "title": "Geography Quiz: World Trivia" ,
+      "title": "Geography Quiz: World Trivia",
       "shortDescription": "A quiz game that puts your world knowledge to the test — capitals, flags, maps, and more.",
       "description": [
         "Geography Quiz: World Trivia is an in-house quiz game by Bekeirat Software that puts your knowledge of the world to the test.",
@@ -107,11 +214,20 @@
       ],
       "genre": "Quiz / Trivia",
       "category": "Quiz",
-      "tags": ["quiz", "trivia", "geography", "education", "learning"],
+      "tags": [
+        "quiz",
+        "trivia",
+        "geography",
+        "education",
+        "learning"
+      ],
       "version": "1.0.0",
       "releaseDate": "2025-09-15",
       "rating": "Everyone",
-      "languages": ["English", "Arabic"],
+      "languages": [
+        "English",
+        "Arabic"
+      ],
       "featured": false,
       "playOnline": true,
       "orientation": "portrait",
@@ -128,9 +244,21 @@
       "screenshots": [],
       "trailers": [],
       "features": [
-        { "icon": "🌍", "title": "World-Wide Questions", "text": "Capitals, flags, maps, and landmarks from every continent." },
-        { "icon": "🔥", "title": "Streak System", "text": "Build your streak and beat your personal best." },
-        { "icon": "🎓", "title": "Learn As You Play", "text": "Every answer teaches you something new about our planet." }
+        {
+          "icon": "🌍",
+          "title": "World-Wide Questions",
+          "text": "Capitals, flags, maps, and landmarks from every continent."
+        },
+        {
+          "icon": "🔥",
+          "title": "Streak System",
+          "text": "Build your streak and beat your personal best."
+        },
+        {
+          "icon": "🎓",
+          "title": "Learn As You Play",
+          "text": "Every answer teaches you something new about our planet."
+        }
       ],
       "stores": []
     }
