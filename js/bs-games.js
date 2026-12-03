@@ -211,20 +211,20 @@
         const catalogUrl = siteRoot() + 'pages/original-games.html';
         return `
             <article class="hero-slide">
-                <div class="flex flex-col sm:flex-row items-stretch gap-5">
-                    <div class="sm:w-1/2 w-full flex flex-col justify-center items-center sm:items-start gap-3 text-center sm:text-left">
+                <div class="flex flex-col sm:flex-row items-stretch gap-4">
+                    <div class="sm:w-1/2 w-full flex flex-col justify-center items-center sm:items-start gap-2 text-center sm:text-left">
                         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                             <span class="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-blue-500/20 text-blue-300 border border-blue-400/30 flex items-center gap-1"><i class="fa-solid fa-fire text-amber-400"></i> Bekeirat Original</span>
                             <span class="px-3 py-1 rounded-full text-[10px] font-semibold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">${escapeHtml(genre)}</span>
                         </div>
-                        <h2 class="text-xl md:text-2xl lg:text-3xl font-black text-white leading-tight">${escapeHtml(game.title)}</h2>
-                        <p class="text-sm text-gray-300 leading-relaxed line-clamp-3">${escapeHtml(desc)}</p>
-                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-1">
-                            <a href="${escapeHtml(detailUrl(game.id))}" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg hover:shadow-blue-500/30 transition-all flex items-center gap-2 group">
+                        <h2 class="text-lg md:text-xl lg:text-2xl font-black text-white leading-tight">${escapeHtml(game.title)}</h2>
+                        <p class="text-sm text-gray-300 leading-relaxed line-clamp-2">${escapeHtml(desc)}</p>
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                            <a href="${escapeHtml(detailUrl(game.id))}" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-5 py-2 rounded-xl shadow-lg hover:shadow-blue-500/30 transition-all flex items-center gap-2 group">
                                 <span>Play Game Now</span>
                                 <i class="fa-solid fa-play text-xs group-hover:translate-x-0.5 transition-transform"></i>
                             </a>
-                            <a href="${escapeHtml(catalogUrl)}" class="bg-slate-800 hover:bg-slate-700 text-gray-200 text-sm font-semibold px-4 py-2.5 rounded-xl border border-gray-700 transition-all flex items-center gap-2">
+                            <a href="${escapeHtml(catalogUrl)}" class="bg-slate-800 hover:bg-slate-700 text-gray-200 text-sm font-semibold px-4 py-2 rounded-xl border border-gray-700 transition-all flex items-center gap-2">
                                 <span>Explore Catalog</span>
                                 <i class="fa-solid fa-arrow-right text-xs"></i>
                             </a>

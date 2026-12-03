@@ -163,6 +163,15 @@ button, input {
     right: 0.5rem;
 }
 
+/* Collapse the gap before the content sections while the ad slot is empty. */
+#inmobi-ad-container + section {
+    margin-top: 0;
+}
+
+#inmobi-ad-container:not(:empty) + section {
+    margin-top: 1.5rem;
+}
+
 @media (max-width: 640px) {
     .hero-arrow {
         width: 1.9rem;
