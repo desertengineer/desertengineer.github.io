@@ -1,7 +1,7 @@
 /*
  * bs-games.js — In-house (Bekeirat Software) games module.
  * Loads data/BS_Games.json and powers:
- *   - Homepage daily spotlight (#hero-spotlight on index.html)
+ *   - Homepage originals slider (#hero-slides on index.html)
  *   - Collection filtered grid (#bs-games-grid on pages/original-games.html)
  *   - Dynamic details page     (?id=BS### on pages/bs-game.html)
  *   - Live-play popup with maximize (all pages, via [data-bs-play] buttons)
@@ -194,75 +194,116 @@
         return games.find(g => String(g.id) === String(id) || normalizeKey(g.slug) === normalizeKey(id));
     }
 
-    /* ---------- Homepage daily spotlight ---------- */
+    /* ---------- Homepage originals slider ---------- */
 
     function dayOfYear(date) {
         const start = new Date(date.getFullYear(), 0, 0);
         return Math.floor((date - start) / 86400000);
     }
 
+    function heroSlide(game) {
+        const desc = Array.isArray(game.description)
+            ? game.description[0]
+            : (game.description || game.shortDescription ||
+                `Play ${game.title} by Bekeirat Software.`);
+        const genre = (game.genre || game.category || 'Original').toUpperCase();
+        const img = resolvePath(game.thumbnail || game.banner);
+        const catalogUrl = siteRoot() + 'pages/original-games.html';
+        return `
+            <article class="hero-slide">
+                <div class="flex flex-col sm:flex-row items-stretch gap-5">
+                    <div class="sm:w-1/2 w-full flex flex-col justify-center items-center sm:items-start gap-3 text-center sm:text-left">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                            <span class="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-blue-500/20 text-blue-300 border border-blue-400/30 flex items-center gap-1"><i class="fa-solid fa-fire text-amber-400"></i> Bekeirat Original</span>
+                            <span class="px-3 py-1 rounded-full text-[10px] font-semibold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">${escapeHtml(genre)}</span>
+                        </div>
+                        <h2 class="text-xl md:text-2xl lg:text-3xl font-black text-white leading-tight">${escapeHtml(game.title)}</h2>
+                        <p class="text-sm text-gray-300 leading-relaxed line-clamp-3">${escapeHtml(desc)}</p>
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-1">
+                            <a href="${escapeHtml(detailUrl(game.id))}" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg hover:shadow-blue-500/30 transition-all flex items-center gap-2 group">
+                                <span>Play Game Now</span>
+                                <i class="fa-solid fa-play text-xs group-hover:translate-x-0.5 transition-transform"></i>
+                            </a>
+                            <a href="${escapeHtml(catalogUrl)}" class="bg-slate-800 hover:bg-slate-700 text-gray-200 text-sm font-semibold px-4 py-2.5 rounded-xl border border-gray-700 transition-all flex items-center gap-2">
+                                <span>Explore Catalog</span>
+                                <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <a href="${escapeHtml(detailUrl(game.id))}" class="sm:w-1/2 w-full rounded-2xl overflow-hidden border border-blue-400/30 bg-slate-950 block">
+                        <img src="${escapeHtml(img)}" alt="${escapeHtml(game.title)}" width="640" height="400" loading="lazy" decoding="async"
+                            class="w-full h-48 sm:h-full object-cover"
+                            onerror="this.src='${siteRoot()}assets/gamepad.svg'">
+                    </a>
+                </div>
+            </article>`;
+    }
+
     async function renderHomepageSpotlight() {
-        const root = document.getElementById('hero-spotlight');
-        if (!root) return;
+        const slidesEl = document.getElementById('hero-slides');
+        if (!slidesEl) return;
         const games = await load();
         if (!games.length) return;
 
-        // Deterministic day-sequenced pick; re-indexes automatically whenever
-        // the source JSON grows, shrinks, or is reordered.
-        const featured = games[dayOfYear(new Date()) % games.length];
-        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-        const dayName = dayNames[new Date().getDay()];
+        const slider = document.getElementById('hero-slider');
+        const dotsEl = document.getElementById('hero-dots');
+        const prevBtn = document.getElementById('hero-prev');
+        const nextBtn = document.getElementById('hero-next');
 
-        const heroTitle = document.getElementById('hero-title');
-        const heroDescription = document.getElementById('hero-description');
-        const heroImage = document.getElementById('hero-image');
-        const heroPlayBtn = document.getElementById('hero-play-btn');
-        const heroCategoryBadge = document.getElementById('hero-category-badge');
-        const heroTagsBadge = document.getElementById('hero-tags-badge');
-        const heroBadge = document.getElementById('hero-badge');
+        slidesEl.innerHTML = games.map(heroSlide).join('');
 
-        if (heroTitle) {
-            heroTitle.textContent = featured.title;
-            heroTitle.classList.remove('animate-pulse');
+        if (games.length === 1) {
+            if (prevBtn) prevBtn.classList.add('hidden');
+            if (nextBtn) nextBtn.classList.add('hidden');
+            if (dotsEl) dotsEl.classList.add('hidden');
+            return;
         }
 
-        if (heroDescription) {
-            const desc = Array.isArray(featured.description)
-                ? featured.description[0]
-                : featured.description;
-            heroDescription.textContent = desc || featured.shortDescription ||
-                `Play ${featured.title} by Bekeirat Software.`;
+        dotsEl.innerHTML = games.map(g =>
+            '<button type="button" class="hero-dot" aria-label="Show ' + escapeHtml(g.title) + '"></button>'
+        ).join('');
+        const dots = Array.from(dotsEl.children);
+
+        // Deterministic day-sequenced start slide; re-indexes automatically
+        // whenever the source JSON grows, shrinks, or is reordered.
+        const AUTO_ADVANCE_MS = 6000;
+        let current = dayOfYear(new Date()) % games.length;
+        let timer = null;
+
+        function goTo(index) {
+            current = (index + games.length) % games.length;
+            slidesEl.style.transform = 'translateX(-' + (current * 100) + '%)';
+            dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
         }
 
-        if (heroImage) {
-            heroImage.src = resolvePath(featured.banner || featured.thumbnail);
-            heroImage.alt = featured.title;
-            heroImage.onerror = function () {
-                this.src = resolvePath('assets/gamepad.svg');
-            };
+        function stopTimer() {
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
         }
 
-        if (heroPlayBtn) {
-            heroPlayBtn.href = detailUrl(featured.id);
+        function restartTimer() {
+            stopTimer();
+            timer = setInterval(() => goTo(current + 1), AUTO_ADVANCE_MS);
         }
 
-        if (heroCategoryBadge) {
-            const genre = featured.genre || featured.category || 'Original';
-            heroCategoryBadge.textContent = genre.toUpperCase() + ' GAME';
+        if (prevBtn) prevBtn.addEventListener('click', () => { goTo(current - 1); restartTimer(); });
+        if (nextBtn) nextBtn.addEventListener('click', () => { goTo(current + 1); restartTimer(); });
+        dots.forEach((dot, i) => dot.addEventListener('click', () => { goTo(i); restartTimer(); }));
+
+        if (slider) {
+            slider.addEventListener('mouseenter', stopTimer);
+            slider.addEventListener('mouseleave', restartTimer);
         }
 
-        if (heroTagsBadge) {
-            const tags = (Array.isArray(featured.tags) && featured.tags.length > 0)
-                ? featured.tags.slice(0, 2)
-                : [featured.category || 'Bekeirat', 'Original'];
-            heroTagsBadge.innerHTML = tags.map(t =>
-                '<a href="' + siteRoot() + 'pages/original-games.html" class="hover:text-blue-400 transition-colors z-30 cursor-pointer relative">#' + escapeHtml(String(t).replace(/\s+/g, '')) + '</a>'
-            ).join(' ');
-        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopTimer();
+            else restartTimer();
+        });
 
-        if (heroBadge) {
-            heroBadge.innerHTML = '<i class="fa-solid fa-fire text-amber-400"></i> ' + escapeHtml(dayName) + '\'s Bekeirat Spotlight';
-        }
+        goTo(current);
+        restartTimer();
     }
 
     function gridCard(game) {
@@ -678,7 +719,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         bindPlayPopup();
-        if (document.getElementById('hero-spotlight')) renderHomepageSpotlight();
+        if (document.getElementById('hero-slides')) renderHomepageSpotlight();
         if (document.getElementById('bs-games-grid')) renderCollectionGrid();
         if (document.getElementById('bs-game-detail')) renderDetailPage();
     });
