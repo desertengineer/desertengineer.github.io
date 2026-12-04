@@ -163,6 +163,13 @@ button, input {
     right: 0.5rem;
 }
 
+#after-header-ads {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
 /* Collapse the gap before the content sections while the ad slot is empty. */
 #inmobi-ad-container + section {
     margin-top: 0;
