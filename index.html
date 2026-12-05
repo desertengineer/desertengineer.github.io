@@ -4,21 +4,19 @@
 <head>
     <!-- Start of 3rd parties DATA -->
     <!-- 1. Ezoic Privacy Scripts (Must load FIRST; keep data-cfasync="false" before src) -->
-    <script data-cfasync="false" src="https://gatekeeperconsent.com"></script>
-    <script data-cfasync="false" src="https://gatekeeperconsent.com"></script>
+    <script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
+    <script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
 
     <!-- 2. Ezoic Main Header & Analytics Scripts -->
-    <script async src="https://ezojs.com"></script>
+    <script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
     <script>
         window.ezstandalone = window.ezstandalone || {};
         ezstandalone.cmd = ezstandalone.cmd || [];
     </script>
-    <script src="https://ezoicanalytics.com"></script>
+    <script src="//ezoicanalytics.com/analytics.js"></script>
 
     <!-- 3. Others -->
     <meta name="google-adsense-account" content="ca-pub-2658659289706339">
-    <meta name="clckd" content="e3d1173fa2a82758b71e77bb701f5d63" />
-    <meta name='admaven-placement' content=BqHw9qTa6>
     <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
     <!-- End of 3rd parties DATA -->
     <meta charset="UTF-8">
@@ -82,13 +80,11 @@
     </script>
 
     <!-- Start of 3rd parties Ads -->
-    <meta name="google-adsense-account" content="ca-pub-2658659289706339">
     <script defer src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2658659289706339"
         crossorigin="anonymous"></script>
-    <script data-cfasync="false" src="./js/ad-maven-sw.js"></script>
     <script data-cfasync="false" src="//dcbbwymp1bhlf.cloudfront.net/?wbbcd=1738042"></script>
     <script async src="https://cdn.resources.wortise.com/sdk/web/web-sdk.js"
-        onload="wortise.init('a106ead9-c426-42c8-9963-76b53c9aa9de')">
+        onload="wortise.init('9e41f1c5-2c86-4e03-a850-1a946e84fea4')">
         </script>
     <!-- End of 3rd parties Ads -->
     <script type="application/ld+json">
@@ -230,8 +226,12 @@
 
         <!-- Top Ads Containers -->
         <div id="inmobi-ad-container"></div>
-        <div data-banner-id="2032972"></div>
-        <!-- <div id="wortise:BANNER_ID" style="min-width: 300px; min-height: 100px;"></div> -->
+
+        <script>
+            ezstandalone.cmd.push(function () {
+                ezstandalone.showAds({ location: "under_page_title" });
+            });
+        </script>
 
         <!-- Hot & Trending Games -->
         <section class="space-y-4">
@@ -1905,6 +1905,12 @@
                 </a>
             </div>
         </section>
+    <script>
+        ezstandalone.cmd.push(function () {
+            ezstandalone.showAds({ location: "bottom_of_page" });
+        });
+    </script>
+
     </main>
 
     <!-- Footer -->
@@ -2021,24 +2027,7 @@
         integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
         data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;3bb29236268c474ca207c89c1140d1b8&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}"
         crossorigin="anonymous"></script>
-    <ins class="adsbygoogle adsbygoogle-noablate" data-ad-hi="true" data-adsbygoogle-status="done"
-        style="display: none !important;" data-ad-status="unfilled">
-        <div id="aswift_0_host"
-            style="border-width: medium; border-style: none; border-color: currentcolor; border-image: none; height: 0px; width: 0px; margin: 0px; padding: 0px; position: relative; visibility: visible; background-color: transparent; display: inline-block;">
-            <iframe id="aswift_0" name="aswift_0"
-                style="left:0;position:absolute;top:0;border:0;width:undefinedpx;height:undefinedpx;min-height:auto;max-height:none;min-width:auto;max-width:none;"
-                sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-top-navigation-by-user-activation"
-                frameborder="0" marginwidth="0" marginheight="0" vspace="0" hspace="0" allowtransparency="true"
-                scrolling="no"
-                src="https://googleads.g.doubleclick.net/pagead/ads?client=ca-pub-2658659289706339&amp;output=html&amp;adk=1812271804&amp;adf=3025194257&amp;abgtt=6&amp;lmt=1794470412&amp;plat=3%3A16%2C4%3A16%2C9%3A32776%2C16%3A8388608%2C17%3A32%2C24%3A32%2C25%3A32%2C30%3A1081344%2C32%3A32%2C41%3A32%2C42%3A32%2C43%3A32%2C44%3A32&amp;format=0x0&amp;url=https%3A%2F%2Fbekeiratsoftwares.com%2F&amp;pra=5&amp;aiof=14&amp;asro=0&amp;aimartd=4&amp;aieuf=1&amp;aicrs=1&amp;uach=WyJXaW5kb3dzIiwiMTkuMC4wIiwieDg2IiwiIiwiMTU3LjAuODEwMy41MSIsbnVsbCwwLG51bGwsIjY0IixbWyJOb3QtQS5CcmFuZCIsIjk5LjAuMC4wIl0sWyJHb29nbGUgQ2hyb21lIiwiMTU3LjAuODEwMy41MSJdLFsiQ2hyb21pdW0iLCIxNTcuMC44MTAzLjUxIl1dLDBd&amp;dt=1794471641127&amp;bpp=5&amp;bdt=1395&amp;idt=325&amp;shv=r20261111&amp;mjsv=m202611060101&amp;ptt=9&amp;saldr=aa&amp;abxe=1&amp;cookie_enabled=1&amp;eoidce=1&amp;nras=1&amp;correlator=1718556857575&amp;frm=20&amp;pv=2&amp;u_tz=120&amp;u_his=2&amp;u_h=864&amp;u_w=1536&amp;u_ah=864&amp;u_aw=1536&amp;u_cd=24&amp;u_sd=1.25&amp;dmc=8&amp;adx=-12245933&amp;ady=-12245933&amp;biw=1521&amp;bih=742&amp;scr_x=0&amp;scr_y=0&amp;eid=95404665%2C95408908%2C95409066%2C122882118%2C122882143%2C95405499&amp;oid=2&amp;pvsid=309713695920361&amp;tmod=1151777993&amp;uas=0&amp;nvt=2&amp;fsapi=1&amp;fc=1920&amp;brdim=0%2C0%2C0%2C0%2C1536%2C0%2C1536%2C864%2C1536%2C742&amp;vis=1&amp;rsz=%7C%7Cs%7C&amp;abl=NS&amp;fu=32768&amp;bc=31&amp;bz=1&amp;ifi=1&amp;uci=a!1&amp;fsb=1&amp;dtd=364"
-                data-google-container-id="a!1" tabindex="0" title="Advertisement" aria-label="Advertisement"
-                data-load-complete="true"></iframe>
-        </div>
-    </ins>
     <!-- Start of ad networks scripts-->
-    <div id="inmobi-sdk-container" style="position: relative;"><iframe
-            src="https://supply.inmobicdn.net/template-rewrite/web-sdk/webSdkSignals/build_id-103/runtime.html"
-            allow="autoplay; fullscreen" class="inmobi-runtime-iframe" style="display: none;"></iframe></div>
     <!----->
     <script type="text/javascript">
         aclib.runVideoSlider({
@@ -2047,7 +2036,7 @@
     </script>
     <!---gtaroads.net-->
     <script type="text/javascript"
-        src="https://basekolprad.com/serve/integration/banner.js?token=798a0405a4599e3dd14f077a34f4bb0c&size={BANNER_SIZE_EX_728x90}"></script>
+        src="https://basekolprad.com/serve/integration/banner.js?token=798a0405a4599e3dd14f077a34f4bb0c&size=728x90"></script>
     <!-- End of ad networks scripts-->
 </body>
 
