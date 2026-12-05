@@ -8,14 +8,15 @@
   <meta name="theme-color" content="#38bdf8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link id="dynamic-favicon" rel="icon" href="" />
+  <link id="dynamic-favicon" rel="icon" href="./assets/favicon.png" />
   <title>Geography Trivia - Bekeirat Software</title>
   <!-- Start of 3rd parties Ads -->
-  <script data-cfasync="false" src="ad-maven-sw.js"></script>
   <script data-cfasync="false" src="//dcbbwymp1bhlf.cloudfront.net/?wbbcd=1738042"></script>
   <script async src="https://cdn.resources.wortise.com/sdk/web/web-sdk.js"
     onload="wortise.init('a106ead9-c426-42c8-9963-76b53c9aa9de')">
-    </script>
+  </script>
+  <!-- Google IMA HTML5 SDK for VAST Tag Playback -->
+  <script src="https://imasdk.googleapis.com/js/sdkloader/ima3.js"></script>
   <!-- End of 3rd parties Ads -->
   <link rel="stylesheet" href="./index.css" />
 </head>
@@ -98,6 +99,26 @@
         <div class="modal-body" id="notif-list">
           <div class="notif-item">🌍 Multi-topic level progression (Levels 1–10) active.</div>
           <div class="notif-item">📦 Collect points to unlock all 10 Level Packs!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VAST Rewarded Video Ad Overlay -->
+    <div id="vast-ad-modal" class="modal-overlay hidden" role="dialog" aria-modal="true"
+      aria-label="Sponsored Video Advertisement" style="z-index: 95;">
+      <div class="modal-card crystallic-border" style="max-width: 660px; width: 100%; padding: 14px;">
+        <div class="modal-header" style="margin-bottom: 10px;">
+          <span id="vast-ad-status" style="font-size: 0.88rem; font-weight: 700; color: var(--soft-yellow);">
+            Loading video ad...
+          </span>
+          <button id="vast-close-btn" class="icon-btn focusable" aria-label="Close Video Ad"
+            title="Close Ad (No Reward)">✕</button>
+        </div>
+        <div id="vast-player-stage"
+          style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden;">
+          <video id="vast-video-el" playsinline webkit-playsinline
+            style="width: 100%; height: 100%; object-fit: contain; display: block;"></video>
+          <div id="vast-ad-container" style="position: absolute; inset: 0; width: 100%; height: 100%;"></div>
         </div>
       </div>
     </div>
@@ -325,9 +346,11 @@
       allow="autoplay; fullscreen" class="inmobi-runtime-iframe" style="display: none;"></iframe></div>
   <!----->
   <script type="text/javascript">
-    aclib.runVideoSlider({
-      zoneId: '12517310',
-    });
+    if (window.aclib && typeof window.aclib.runVideoSlider === 'function') {
+      aclib.runVideoSlider({
+        zoneId: '12517310',
+      });
+    }
   </script>
   <!---gtaroads.net-->
   <script type="text/javascript"

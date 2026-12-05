@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bekeirat-geo-trivia-4lang-v3';
+const CACHE_NAME = 'bekeirat-geo-trivia-4lang-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',

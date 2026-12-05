@@ -58,25 +58,284 @@
   };
 
   /* ============================================================================
-   * ADVERTISER PLACEHOLDER CONFIGURATION
+   * VAST REWARDED VIDEO CONFIGURATION & GOOGLE IMA CONTROLLER (MYBID.IO)
    * ========================================================================== */
   const AD_CONFIG = {
+    vastLoadTimeoutMs: 12000,
     bypassQuestionAd: {
-      placementId: 'PLACEHOLDER_TV_BYPASS_PLACEMENT_ID',
-      provider: 'PLACEHOLDER_AD_PROVIDER',
+      placementId: '2032962',
+      provider: 'mybid.io',
+      vastTagUrl: 'https://vast.vstserv.com/vast?spot_id=2032962', 
       rewarded: true,
       pointDeltaOnBypass: 0
     }
   };
 
-  function triggerAdPlaceholder(adSpec, onComplete) {
-    if (typeof onComplete === 'function') {
-      onComplete({
-        placementId: adSpec.placementId,
-        provider: adSpec.provider,
-        verified: true
-      });
+  function logImaDiagnostic(stage, detail) {
+    try {
+      console.warn(`[VastAdController:${stage}]`, detail);
+    } catch {
+      // Ignore console errors
     }
+  }
+
+  function extractImaErrorInfo(adErrorEvent) {
+    const err = adErrorEvent && typeof adErrorEvent.getError === 'function'
+      ? adErrorEvent.getError()
+      : adErrorEvent;
+    return {
+      code: err && typeof err.getErrorCode === 'function' ? err.getErrorCode() : null,
+      type: err && typeof err.getType === 'function' ? err.getType() : null,
+      vastErrorCode: err && typeof err.getVastErrorCode === 'function' ? err.getVastErrorCode() : null,
+      message: err && typeof err.getMessage === 'function' ? err.getMessage() : String(err || 'Unknown IMA error')
+    };
+  }
+
+  const VastAdController = {
+    adDisplayContainer: null,
+    adsLoader: null,
+    adsManager: null,
+    containerInitialized: false,
+    isPlaying: false,
+    rewardGranted: false,
+    timeoutTimer: null,
+    onResultCallback: null,
+
+    bindControls() {
+      const closeBtn = document.getElementById('vast-close-btn');
+      if (closeBtn && !closeBtn.dataset.vastBound) {
+        closeBtn.dataset.vastBound = '1';
+        closeBtn.addEventListener('click', () => {
+          this.finishAdFlow(this.rewardGranted, this.rewardGranted ? 'completed' : 'closed_early');
+        });
+      }
+    },
+
+    setStatus(text) {
+      const statusEl = document.getElementById('vast-ad-status');
+      if (statusEl) statusEl.textContent = text;
+    },
+
+    cleanupSession() {
+      clearTimeout(this.timeoutTimer);
+      this.timeoutTimer = null;
+      this.isPlaying = false;
+
+      if (this.adsManager) {
+        try {
+          this.adsManager.destroy();
+        } catch {
+          // Ignore destroy errors
+        }
+        this.adsManager = null;
+      }
+
+      const videoEl = document.getElementById('vast-video-el');
+      if (videoEl) {
+        try {
+          videoEl.pause();
+          videoEl.removeAttribute('src');
+          videoEl.load();
+        } catch {
+          // Ignore reset errors
+        }
+      }
+
+      const modal = document.getElementById('vast-ad-modal');
+      if (modal) modal.classList.add('hidden');
+
+      // Resume game audio settings once overlay closes
+      applyAudioSettings();
+    },
+
+    finishAdFlow(rewardEarned, reason) {
+      const cb = this.onResultCallback;
+      this.onResultCallback = null;
+      logImaDiagnostic('finishAdFlow', { rewardEarned: Boolean(rewardEarned), reason });
+      this.cleanupSession();
+
+      if (typeof cb === 'function') {
+        cb({
+          placementId: AD_CONFIG.bypassQuestionAd.placementId,
+          provider: AD_CONFIG.bypassQuestionAd.provider,
+          rewardEarned: Boolean(rewardEarned),
+          verified: Boolean(rewardEarned),
+          reason
+        });
+      }
+    },
+
+    requestAndPlay(adSpec, onResult) {
+      if (this.isPlaying) return;
+
+      this.bindControls();
+      this.isPlaying = true;
+      this.rewardGranted = false;
+      this.onResultCallback = onResult;
+
+      // Pause game background audio while ad modal is active
+      ambientAudio.pause();
+
+      const modal = document.getElementById('vast-ad-modal');
+      const adContainer = document.getElementById('vast-ad-container');
+      const videoEl = document.getElementById('vast-video-el');
+      const stageEl = document.getElementById('vast-player-stage');
+
+      if (!modal || !adContainer || !videoEl || !stageEl) {
+        this.finishAdFlow(false, 'missing_dom_container');
+        return;
+      }
+
+      // Fallback if IMA SDK failed to load or was blocked by an ad blocker
+      if (!window.google || !window.google.ima) {
+        logImaDiagnostic('sdk_missing', {
+          origin: window.location.origin,
+          href: window.location.href
+        });
+        this.finishAdFlow(false, 'ima_sdk_unavailable');
+        return;
+      }
+
+      modal.classList.remove('hidden');
+      this.setStatus(t('vastLoading'));
+
+      // Timeout safeguard so a stalled VAST network call never locks gameplay
+      clearTimeout(this.timeoutTimer);
+      this.timeoutTimer = setTimeout(() => {
+        if (this.isPlaying && !this.rewardGranted) {
+          logImaDiagnostic('timeout', {
+            vastTagUrl: adSpec.vastTagUrl,
+            origin: window.location.origin
+          });
+          this.finishAdFlow(false, 'timeout');
+        }
+      }, AD_CONFIG.vastLoadTimeoutMs);
+
+      try {
+        if (!this.adDisplayContainer) {
+          this.adDisplayContainer = new window.google.ima.AdDisplayContainer(adContainer, videoEl);
+        }
+        if (!this.containerInitialized) {
+          // Must run synchronously inside user click gesture
+          this.adDisplayContainer.initialize();
+          this.containerInitialized = true;
+        }
+
+        if (!this.adsLoader) {
+          this.adsLoader = new window.google.ima.AdsLoader(this.adDisplayContainer);
+
+          this.adsLoader.addEventListener(
+            window.google.ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED,
+            (loadedEvent) => this.onAdsManagerLoaded(loadedEvent, stageEl, videoEl),
+            false
+          );
+
+          this.adsLoader.addEventListener(
+            window.google.ima.AdErrorEvent.Type.AD_ERROR,
+            (adErrorEvent) => {
+              logImaDiagnostic('adsLoader.AD_ERROR', {
+                ...extractImaErrorInfo(adErrorEvent),
+                vastTagUrl: adSpec.vastTagUrl,
+                origin: window.location.origin
+              });
+              this.finishAdFlow(false, 'ad_load_error');
+            },
+            false
+          );
+        } else {
+          this.adsLoader.contentComplete();
+        }
+
+        const adsRequest = new window.google.ima.AdsRequest();
+        adsRequest.adTagUrl = adSpec.vastTagUrl;
+        adsRequest.linearAdSlotWidth = stageEl.clientWidth || 640;
+        adsRequest.linearAdSlotHeight = stageEl.clientHeight || 360;
+        adsRequest.nonLinearAdSlotWidth = stageEl.clientWidth || 640;
+        adsRequest.nonLinearAdSlotHeight = stageEl.clientHeight || 150;
+
+        logImaDiagnostic('requestAds', {
+          vastTagUrl: adsRequest.adTagUrl,
+          origin: window.location.origin,
+          width: adsRequest.linearAdSlotWidth,
+          height: adsRequest.linearAdSlotHeight
+        });
+
+        this.adsLoader.requestAds(adsRequest);
+      } catch (err) {
+        logImaDiagnostic('requestAndPlay.exception', {
+          message: err && err.message ? err.message : String(err)
+        });
+        this.finishAdFlow(false, 'sdk_exception');
+      }
+    },
+
+    onAdsManagerLoaded(loadedEvent, stageEl, videoEl) {
+      if (!this.isPlaying) return;
+
+      try {
+        const renderingSettings = new window.google.ima.AdsRenderingSettings();
+        renderingSettings.restoreCustomPlaybackStateOnAdBreakComplete = true;
+
+        this.adsManager = loadedEvent.getAdsManager(videoEl, renderingSettings);
+        logImaDiagnostic('ADS_MANAGER_LOADED', { hasAdsManager: Boolean(this.adsManager) });
+
+        this.adsManager.addEventListener(
+          window.google.ima.AdErrorEvent.Type.AD_ERROR,
+          (adErrorEvent) => {
+            logImaDiagnostic('adsManager.AD_ERROR', extractImaErrorInfo(adErrorEvent));
+            this.finishAdFlow(false, 'playback_error');
+          }
+        );
+
+        this.adsManager.addEventListener(
+          window.google.ima.AdEvent.Type.STARTED,
+          () => {
+            clearTimeout(this.timeoutTimer);
+            logImaDiagnostic('AdEvent.STARTED', 'Linear/non-linear ad playback started');
+            this.setStatus(t('vastPlaying'));
+          }
+        );
+
+        this.adsManager.addEventListener(
+          window.google.ima.AdEvent.Type.SKIPPED,
+          () => {
+            logImaDiagnostic('AdEvent.SKIPPED', 'Ad skipped by user');
+            this.finishAdFlow(false, 'skipped_by_user');
+          }
+        );
+
+        // Grant reward ONLY when the video ad finishes completely
+        this.adsManager.addEventListener(
+          window.google.ima.AdEvent.Type.COMPLETE,
+          () => {
+            logImaDiagnostic('AdEvent.COMPLETE', 'Ad completed');
+            this.rewardGranted = true;
+          }
+        );
+
+        this.adsManager.addEventListener(
+          window.google.ima.AdEvent.Type.ALL_ADS_COMPLETED,
+          () => {
+            logImaDiagnostic('AdEvent.ALL_ADS_COMPLETED', { rewardGranted: this.rewardGranted });
+            this.finishAdFlow(this.rewardGranted, this.rewardGranted ? 'completed' : 'ended_incomplete');
+          }
+        );
+
+        const width = stageEl.clientWidth || 640;
+        const height = stageEl.clientHeight || 360;
+        this.adsManager.init(width, height, window.google.ima.ViewMode.NORMAL);
+        this.adsManager.start();
+      } catch (err) {
+        logImaDiagnostic('onAdsManagerLoaded.exception', {
+          message: err && err.message ? err.message : String(err)
+        });
+        this.finishAdFlow(false, 'manager_init_error');
+      }
+    }
+  };
+
+  function triggerVastRewardedAd(adSpec, onComplete) {
+    VastAdController.requestAndPlay(adSpec, onComplete);
   }
 
   /* ============================================================================
@@ -178,7 +437,10 @@
       levelClearedBonus: '🏆 Level {level} Cleared! +{bonus} bonus {score}',
       levelCompletedAllTopics: 'Level {level} completed across all topics!',
       missionCompleteToast: '🎯 Mission complete! +{points} {score}',
-      tvBypassToast: '📺 Video ad complete: Question bypassed.'
+      tvBypassToast: '📺 Video ad complete: Question bypassed.',
+      vastLoading: 'Loading sponsored video...',
+      vastPlaying: 'Watch full video to skip question',
+      vastUnavailableToast: '⚠️ Video ad unavailable right now. Please try again.'
     },
     Es: {
       appTitle: 'TRIVIA GEOGRÁFICA',
@@ -226,7 +488,10 @@
       levelClearedBonus: '🏆 ¡Nivel {level} completado! +{bonus} {score} extra',
       levelCompletedAllTopics: '¡Nivel {level} completado en todos los temas!',
       missionCompleteToast: '🎯 ¡Misión completada! +{points} {score}',
-      tvBypassToast: '📺 Anuncio completado: Pregunta omitida.'
+      tvBypassToast: '📺 Anuncio completado: Pregunta omitida.',
+      vastLoading: 'Cargando video patrocinado...',
+      vastPlaying: 'Mira el video completo para omitir',
+      vastUnavailableToast: '⚠️ Anuncio de video no disponible. Inténtalo de nuevo.'
     },
     Fr: {
       appTitle: 'TRIVIA GÉOGRAPHIE',
@@ -274,7 +539,10 @@
       levelClearedBonus: '🏆 Niveau {level} réussi ! +{bonus} {score} bonus',
       levelCompletedAllTopics: 'Niveau {level} terminé sur tous les thèmes !',
       missionCompleteToast: '🎯 Mission terminée ! +{points} {score}',
-      tvBypassToast: '📺 Vidéo terminée : Question passée.'
+      tvBypassToast: '📺 Vidéo terminée : Question passée.',
+      vastLoading: 'Chargement de la vidéo sponsorisée...',
+      vastPlaying: 'Regardez la vidéo complète pour passer',
+      vastUnavailableToast: '⚠️ Vidéo indisponible pour le moment. Réessayez.'
     },
     Ar: {
       appTitle: 'تريفيا الجغرافيا',
@@ -322,7 +590,10 @@
       levelClearedBonus: '🏆 تم إنهاء المستوى {level}! +{bonus} {score} إضافية',
       levelCompletedAllTopics: 'تم إكمال المستوى {level} في جميع المواضيع!',
       missionCompleteToast: '🎯 اكتملت المهمة! +{points} {score}',
-      tvBypassToast: '📺 اكتمل الإعلان: تم تخطي السؤال.'
+      tvBypassToast: '📺 اكتمل الإعلان: تم تخطي السؤال.',
+      vastLoading: 'جارٍ تحميل إعلان الفيديو...',
+      vastPlaying: 'شاهد الفيديو بالكامل لتخطي السؤال',
+      vastUnavailableToast: '⚠️ إعلان الفيديو غير متاح حالياً. حاول مرة أخرى.'
     }
   };
 
@@ -768,7 +1039,7 @@
 
   function setupAmbientAutoplayUnlock() {
     const unlock = () => {
-      if (!DeviceVars.ambientMuted && ambientAudio.src && ambientAudio.paused) {
+      if (!DeviceVars.ambientMuted && !VastAdController.isPlaying && ambientAudio.src && ambientAudio.paused) {
         ambientAudio.play().then(() => {
           window.removeEventListener('pointerdown', unlock);
           window.removeEventListener('keydown', unlock);
@@ -783,7 +1054,7 @@
     ambientAudio.muted = DeviceVars.ambientMuted;
     ambientAudio.volume = Math.max(0, Math.min(1, DeviceVars.ambientVolume / 100));
 
-    if (!DeviceVars.ambientMuted && ambientAudio.src) {
+    if (!DeviceVars.ambientMuted && !VastAdController.isPlaying && ambientAudio.src) {
       ambientAudio.play().catch(() => { });
     } else {
       ambientAudio.pause();
@@ -801,7 +1072,7 @@
   }
 
   function playSfx(freq = 520, type = 'sine', duration = 0.12) {
-    if (DeviceVars.sfxMuted || DeviceVars.sfxVolume <= 0) return;
+    if (DeviceVars.sfxMuted || DeviceVars.sfxVolume <= 0 || VastAdController.isPlaying) return;
     try {
       if (!sfxCtx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1082,7 +1353,7 @@
   }
 
   function handleChoice(btn, idx, correctIdx) {
-    if (answerLocked) return;
+    if (answerLocked || VastAdController.isPlaying) return;
     answerLocked = true;
 
     const buttons = document.querySelectorAll('#choices-grid .choice-btn');
@@ -1101,13 +1372,26 @@
   }
 
   function handleTvBypassQuestion() {
-    if (answerLocked) return;
+    if (answerLocked || VastAdController.isPlaying) return;
     answerLocked = true;
     playSfx(580, 'triangle', 0.12);
 
-    triggerAdPlaceholder(AD_CONFIG.bypassQuestionAd, () => {
-      showToast(t('tvBypassToast'));
-      advanceAfterQuestion(AD_CONFIG.bypassQuestionAd.pointDeltaOnBypass);
+    const bypassBtn = document.getElementById('tv-bypass-btn');
+    if (bypassBtn) bypassBtn.disabled = true;
+
+    triggerVastRewardedAd(AD_CONFIG.bypassQuestionAd, (result) => {
+      if (bypassBtn) bypassBtn.disabled = false;
+
+      if (result && result.rewardEarned) {
+        showToast(t('tvBypassToast'));
+        advanceAfterQuestion(AD_CONFIG.bypassQuestionAd.pointDeltaOnBypass);
+      } else {
+        // Fallback: unlock gameplay on the current question without granting reward
+        answerLocked = false;
+        if (result?.reason !== 'skipped_by_user' && result?.reason !== 'closed_early') {
+          showToast(t('vastUnavailableToast'));
+        }
+      }
     });
   }
 
@@ -1589,6 +1873,8 @@
   }
 
   function navigateTo(screenId) {
+    if (VastAdController.isPlaying) return;
+
     playSfx(450, 'sine', 0.08);
     document.querySelectorAll('.screen').forEach((sec) => {
       sec.classList.add('hidden');
@@ -1718,6 +2004,10 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (VastAdController.isPlaying) {
+          VastAdController.finishAdFlow(VastAdController.rewardGranted, 'closed_early');
+          return;
+        }
         closeDrawer();
         document.getElementById('language-modal').classList.add('hidden');
         document.getElementById('notifications-modal').classList.add('hidden');
@@ -1758,6 +2048,7 @@
   }
 
   function pollGamepad(now) {
+    if (VastAdController.isPlaying) return;
     if (now - lastGpPoll < 160) return;
     const gp = navigator.getGamepads ? navigator.getGamepads()[0] : null;
     if (!gp) return;
@@ -1788,43 +2079,45 @@
   }
 
   function loop120Fps(now) {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const cx = w * 0.5;
-    const cy = h * 0.5;
-    const maxR = Math.hypot(cx, cy);
-    const isLight = document.body.classList.contains('landing-light-mode');
+    if (!VastAdController.isPlaying) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const maxR = Math.hypot(cx, cy);
+      const isLight = document.body.classList.contains('landing-light-mode');
 
-    ctx.clearRect(0, 0, w, h);
+      ctx.clearRect(0, 0, w, h);
 
-    ringOffset = (ringOffset + 1.15) % 88;
-    ctx.lineWidth = 1.6;
-    for (let r = maxR - ringOffset; r > 26; r -= 88) {
-      const ratio = r / maxR;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = isLight
-        ? `rgba(2, 132, 199, ${(1 - ratio) * 0.24})`
-        : `rgba(147, 197, 253, ${(1 - ratio) * 0.26})`;
-      ctx.stroke();
-    }
+      ringOffset = (ringOffset + 1.15) % 88;
+      ctx.lineWidth = 1.6;
+      for (let r = maxR - ringOffset; r > 26; r -= 88) {
+        const ratio = r / maxR;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = isLight
+          ? `rgba(2, 132, 199, ${(1 - ratio) * 0.24})`
+          : `rgba(147, 197, 253, ${(1 - ratio) * 0.26})`;
+        ctx.stroke();
+      }
 
-    for (let i = 0; i < flyingIcons.length; i++) {
-      const ic = flyingIcons[i];
-      ic.x += ic.vx;
-      ic.y += ic.vy;
-      if (ic.x < -40) ic.x = w + 40;
-      if (ic.x > w + 40) ic.x = -40;
-      if (ic.y < -40) ic.y = h + 40;
-      if (ic.y > h + 40) ic.y = -40;
+      for (let i = 0; i < flyingIcons.length; i++) {
+        const ic = flyingIcons[i];
+        ic.x += ic.vx;
+        ic.y += ic.vy;
+        if (ic.x < -40) ic.x = w + 40;
+        if (ic.x > w + 40) ic.x = -40;
+        if (ic.y < -40) ic.y = h + 40;
+        if (ic.y > h + 40) ic.y = -40;
 
-      ctx.save();
-      ctx.globalAlpha = ic.alpha;
-      ctx.font = `${ic.size}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(ic.symbol, ic.x, ic.y);
-      ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = ic.alpha;
+        ctx.font = `${ic.size}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ic.symbol, ic.x, ic.y);
+        ctx.restore();
+      }
     }
 
     pollGamepad(now);
