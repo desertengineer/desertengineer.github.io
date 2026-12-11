@@ -253,7 +253,7 @@
 
             // 2. Check localStorage catalogs
             if (!gameData && gameId) {
-                const cacheKeys = ['bekeiratGamesData', 'bekeirat_homepage_catalog'];
+                const cacheKeys = ['bekeiratGamesData_v2', 'bekeirat_homepage_catalog_v2'];
                 for (const key of cacheKeys) {
                     try {
                         const localCache = localStorage.getItem(key);
