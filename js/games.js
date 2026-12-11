@@ -24,6 +24,34 @@ function normalizeKey(s) {
     return String(s || '').trim().toLowerCase();
 }
 
+function escapeAttr(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function isPlaceholderThumb(thumb) {
+    return !thumb || String(thumb).includes('placehold.co');
+}
+
+function thumbBackdrop(game) {
+    const title = String(game.title || '?').trim();
+    let hash = 0;
+    for (let i = 0; i < title.length; i++) {
+        hash = ((hash << 5) - hash + title.charCodeAt(i)) & 0x7fffffff;
+    }
+    const hue = hash % 360;
+    const initial = escapeAttr((title[0] || '?').toUpperCase());
+    return `
+                <div class="absolute inset-0 flex flex-col items-center justify-center gap-1"
+                     style="background:linear-gradient(135deg, hsl(${hue} 45% 22%), hsl(${(hue + 40) % 360} 55% 30%));">
+                    <span class="text-4xl font-black text-white/80 select-none">${initial}</span>
+                </div>`;
+}
+
 function shuffleArray(array) {
     const shuffled = [...array];
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -206,7 +234,7 @@ async function loadMasterData() {
                 category: category,
                 categoryKey: normalizeKey(category),
                 tags: tagsArray.map(t => String(t).toLowerCase()),
-                thumb: item.Image || item.thumb || item.thumbnail || item.image || 'https://placehold.co/400x400/1e293b/60a5fa?text=Bekeirat+Game'
+                thumb: item.Image || item.thumb || item.thumbnail || item.image || ''
             };
         });
 
@@ -243,19 +271,21 @@ function renderGameCard(container, gameId) {
         return;
     }
 
-    const thumb = game.thumb || 'https://placehold.co/400x400/1e293b/60a5fa?text=Bekeirat+Game';
+    const thumb = game.thumb || '';
 
     container.innerHTML = `
         <a href="${game.url}" onclick="saveGameSession('${game.id}')" class="game-card group cursor-pointer bg-[#12141f] rounded-2xl overflow-hidden border border-gray-800/90 hover:border-cyan-500/50 transition-all duration-300 flex flex-col h-full">
             <div class="game-thumb-container relative w-full aspect-square overflow-hidden bg-[#0a0b10]">
-                <img src="${thumb}" alt="${game.title}" loading="lazy" decoding="async"
-                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                     onerror="this.src='https://placehold.co/400x400/1e293b/60a5fa?text=${encodeURIComponent(game.title)}'">
+                ${thumbBackdrop(game)}
+                ${isPlaceholderThumb(thumb) ? '' : `
+                <img src="${escapeAttr(thumb)}" alt="${escapeAttr(game.title)}" loading="lazy" decoding="async"
+                     class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                     onerror="this.style.display='none'">`}
                 <div class="absolute inset-0 bg-gradient-to-t from-[#12141f] via-transparent to-transparent opacity-80"></div>
-                <span class="absolute top-2.5 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-cyan-400 border border-cyan-500/30 capitalize">${game.category}</span>
+                <span class="absolute top-2.5 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-cyan-400 border border-cyan-500/30 capitalize">${escapeAttr(game.category)}</span>
             </div>
             <div class="p-3.5 bg-[#12141f] flex items-center justify-between gap-2 flex-1">
-                <h3 class="font-bold text-xs sm:text-sm text-gray-200 group-hover:text-cyan-400 transition-colors truncate" title="${game.title}">${game.title}</h3>
+                <h3 class="font-bold text-xs sm:text-sm text-gray-200 group-hover:text-cyan-400 transition-colors truncate" title="${escapeAttr(game.title)}">${escapeAttr(game.title)}</h3>
                 <div class="p-1.5 rounded-lg bg-gray-800/80 group-hover:bg-cyan-500/20 text-gray-400 group-hover:text-cyan-400 transition-all shrink-0">
                     <i class="fa-solid fa-play text-xs"></i>
                 </div>

@@ -24,6 +24,52 @@ function trimToArray(value) {
     return String(value).split(/[,\|/;]/).map(v => v.trim()).filter(Boolean);
 }
 
+function escapeAttr(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function isPlaceholderThumb(thumb) {
+    return !thumb || String(thumb).includes('placehold.co');
+}
+
+function titleHue(title) {
+    const s = String(title || '?');
+    let hash = 0;
+    for (let i = 0; i < s.length; i++) {
+        hash = ((hash << 5) - hash + s.charCodeAt(i)) & 0x7fffffff;
+    }
+    return hash % 360;
+}
+
+function thumbBackdrop(game) {
+    const title = String(game.title || '?').trim();
+    const hue = titleHue(title);
+    const initial = escapeAttr((title[0] || '?').toUpperCase());
+    return `
+                <div class="absolute inset-0 flex flex-col items-center justify-center gap-1"
+                     style="background:linear-gradient(135deg, hsl(${hue} 45% 22%), hsl(${(hue + 40) % 360} 55% 30%));">
+                    <span class="text-4xl font-black text-white/80 select-none">${initial}</span>
+                </div>`;
+}
+
+function thumbImgHtml(game, sizeClass, hoverScale) {
+    if (isPlaceholderThumb(game.thumb)) return '';
+    return `
+                <img src="${escapeAttr(game.thumb)}"
+                     alt="${escapeAttr(game.title)}"
+                     loading="lazy"
+                     decoding="async"
+                     width="${sizeClass}"
+                     height="${sizeClass}"
+                     class="absolute inset-0 w-full h-full object-cover ${hoverScale}"
+                     onerror="this.style.display='none'">`;
+}
+
 function safeSetItem(key, value) {
     try {
         sessionStorage.setItem(key, JSON.stringify(value));
@@ -112,7 +158,7 @@ async function loadHomepageData() {
                 classificationRaw: rawClass,
                 classificationTokens: normalizeClasses(rawClass),
                 tags: trimToArray(item.Tags),
-                thumb: item.Image || item.thumb || item.thumbnail || 'https://placehold.co/400x400/1e293b/60a5fa?text=Bekeirat+Game',
+                thumb: item.Image || item.thumb || item.thumbnail || '',
                 play: item.Play || item.play || item.Url || item.url || '',
                 url: './pages/game.html?id=' + encodeURIComponent(idVal)
             };
@@ -214,21 +260,15 @@ function renderCarousel(containerId, games, badgeText, showRank = false) {
            class="carousel-card flex-none w-48 sm:w-52 bg-slate-900/90 rounded-2xl overflow-hidden border border-slate-800 hover:border-cyan-500/50 transition-all group duration-300 shadow-lg flex flex-col"
            style="min-width: 220px;">
             <div class="relative aspect-square overflow-hidden bg-slate-950 shrink-0">
-                <img src="${game.thumb}"
-                     alt="${game.title}"
-                     loading="lazy"
-                     decoding="async"
-                     width="200" height="200"
-                     class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                     onerror="this.src='https://placehold.co/400x400/1e293b/60a5fa?text=${encodeURIComponent(game.title)}'">
+                ${thumbBackdrop(game)}${thumbImgHtml(game, 200, 'group-hover:scale-110 transition-transform duration-500')}
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
                 <span class="absolute top-2.5 left-2.5 text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-cyan-400 border border-cyan-500/30 uppercase">
                     ${showRank ? '#' + (idx + 1) : badgeText}
                 </span>
             </div>
             <div class="p-3 bg-slate-900 flex items-center justify-between gap-2 flex-1">
-                <h3 class="text-xs font-bold text-gray-200 group-hover:text-cyan-400 transition-colors truncate" title="${game.title}">
-                    ${game.title}
+                <h3 class="text-xs font-bold text-gray-200 group-hover:text-cyan-400 transition-colors truncate" title="${escapeAttr(game.title)}">
+                    ${escapeAttr(game.title)}
                 </h3>
                 <div class="p-1.5 rounded-lg bg-slate-800 text-gray-400 group-hover:bg-cyan-500/20 group-hover:text-cyan-400 transition-all shrink-0">
                     <i class="fa-solid fa-play text-[10px]"></i>
@@ -274,13 +314,11 @@ function filterHomepageCategory(category, element = null) {
         <a href="${game.url}" onclick="saveGameSession('${game.id}')"
            class="group bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 hover:border-cyan-500/50 transition-all duration-300 flex flex-col shadow-lg">
             <div class="relative aspect-square overflow-hidden bg-slate-950">
-                <img src="${game.thumb}" alt="${game.title}" loading="lazy" decoding="async" width="180" height="180"
-                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                     onerror="this.src='https://placehold.co/400x400/1e293b/60a5fa?text=${encodeURIComponent(game.title)}'">
+                ${thumbBackdrop(game)}${thumbImgHtml(game, 180, 'group-hover:scale-105 transition-transform duration-500')}
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
             </div>
             <div class="p-3 bg-slate-900 flex items-center justify-between gap-1 flex-1">
-                <h3 class="text-xs font-bold text-gray-200 group-hover:text-cyan-400 transition-colors truncate">${game.title}</h3>
+                <h3 class="text-xs font-bold text-gray-200 group-hover:text-cyan-400 transition-colors truncate">${escapeAttr(game.title)}</h3>
             </div>
         </a>
     `).join('');
