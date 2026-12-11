@@ -15,7 +15,7 @@ let currentPage = 1;
 let observer = null;
 
 const CACHE_CONFIG = {
-    key: 'bekeiratGamesData',
+    key: 'bekeiratGamesData_v2',
     ttl: 12 * 60 * 60 * 1000,
     enabled: true
 };

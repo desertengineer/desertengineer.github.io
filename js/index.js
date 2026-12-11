@@ -1,6 +1,6 @@
 let globalCatalog = [];
 const autoScrollTimers = {};
-const CACHE_KEY = 'bekeirat_homepage_catalog';
+const CACHE_KEY = 'bekeirat_homepage_catalog_v2';
 const CACHE_TTL = 12 * 60 * 60 * 1000;
 const MAX_INITIAL_ITEMS = 80;
 
