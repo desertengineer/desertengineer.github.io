@@ -7,7 +7,7 @@
 # ====================================================================
 =================== wortise START ==========================================
 #Google 17-11-2026#
-ownerdomain=wortise.com
+ownerdomain=wortise.com 
 
 google.com, pub-5761177097513316, DIRECT, f08c47fec0942fa0
 google.com, pub-1912561085588771, DIRECT, f08c47fec0942fa0
