@@ -11,8 +11,6 @@
     "privacyPolicy": "Privacy Policy",
     "selectLanguage": "Select Language",
     "notifications": "NOTIFICATIONS",
-    "notif1": "🌍 La progression multi-thèmes (niveaux 1 à 10) est active.",
-    "notif2": "📦 Gagnez des points pour débloquer les 10 packs de niveaux !",
     "notif1": "🌍 Multi-topic level progression (Levels 1–10) is active.",
     "notif2": "📦 Collect points to unlock all 10 Level Packs!",
     "play": "PLAY",
@@ -48,6 +46,7 @@
     "levelProgress": "Level {level}: {current}/{total}",
     "levelClearedBonus": "🏆 Level {level} Cleared! +{bonus} bonus {score}",
     "levelCompletedAllTopics": "Level {level} completed across all topics!",
+    "levelClearedWithBypass": "Level {level} cleared. Skipped questions do not earn the level bonus.",
     "missionCompleteToast": "🎯 Mission complete! +{points} {score}",
     "tvBypassToast": "📺 Video ad complete: Question bypassed."
   },
@@ -98,6 +97,7 @@
     "levelProgress": "Nivel {level}: {current}/{total}",
     "levelClearedBonus": "🏆 ¡Nivel {level} completado! +{bonus} {score} extra",
     "levelCompletedAllTopics": "¡Nivel {level} completado en todos los temas!",
+    "levelClearedWithBypass": "Nivel {level} superado. Las preguntas omitidas no dan el bonus.",
     "missionCompleteToast": "🎯 ¡Misión completada! +{points} {score}",
     "tvBypassToast": "📺 Anuncio completado: Pregunta omitida."
   },
@@ -113,6 +113,8 @@
     "privacyPolicy": "Politique de Confidentialité",
     "selectLanguage": "Choisir la Langue",
     "notifications": "NOTIFICATIONS",
+    "notif1": "🌍 La progression multi-thèmes (niveaux 1 à 10) est active.",
+    "notif2": "📦 Gagnez des points pour débloquer les 10 packs de niveaux !",
     "play": "JOUER",
     "bonusGames": "JEUX BONUS",
     "missions": "MISSIONS",
@@ -146,6 +148,7 @@
     "levelProgress": "Niveau {level} : {current}/{total}",
     "levelClearedBonus": "🏆 Niveau {level} réussi ! +{bonus} {score} bonus",
     "levelCompletedAllTopics": "Niveau {level} terminé sur tous les thèmes !",
+    "levelClearedWithBypass": "Niveau {level} terminé. Les questions passées ne donnent pas le bonus.",
     "missionCompleteToast": "🎯 Mission terminée ! +{points} {score}",
     "tvBypassToast": "📺 Vidéo terminée : Question passée."
   },
@@ -196,6 +199,7 @@
     "levelProgress": "المستوى {level}: {current}/{total}",
     "levelClearedBonus": "🏆 تم إنهاء المستوى {level}! +{bonus} {score} إضافية",
     "levelCompletedAllTopics": "تم إكمال المستوى {level} في جميع المواضيع!",
+    "levelClearedWithBypass": "تم إنهاء المستوى {level}. الأسئلة المتخطاة لا تمنح مكافأة المستوى.",
     "missionCompleteToast": "🎯 اكتملت المهمة! +{points} {score}",
     "tvBypassToast": "📺 اكتمل الإعلان: تم تخطي السؤال."
   }

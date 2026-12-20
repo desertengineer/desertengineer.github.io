@@ -14,7 +14,7 @@
   --text-muted: #475569;
   --success: #22c55e;
   --danger: #ef4444;
-  --banner-ad-height: 64px;
+  --banner-ad-height: 98px;
   --font-main: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
 }
 
@@ -93,11 +93,13 @@ body.subscreen-mode .safe-area-view {
   transform: translateX(-50%);
   width: min(100%, 728px);
   height: calc(var(--banner-ad-height) - 8px);
+  max-width: 100%;
   z-index: 15;
   pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
 .focusable:focus,

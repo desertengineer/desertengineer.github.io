@@ -65,7 +65,7 @@
     bypassQuestionAd: {
       placementId: '2032962',
       provider: 'mybid.io',
-      vastTagUrl: 'https://vast.vstserv.com/vast?spot_id=2032962', 
+      vastTagUrl: 'https://vast.vstserv.com/vast?spot_id=2032962',
       rewarded: true,
       pointDeltaOnBypass: 0
     }
@@ -97,7 +97,7 @@
     adsManager: null,
     containerInitialized: false,
     isPlaying: false,
-    rewardGranted: false,
+    completedAd: false,
     timeoutTimer: null,
     onResultCallback: null,
 
@@ -106,7 +106,7 @@
       if (closeBtn && !closeBtn.dataset.vastBound) {
         closeBtn.dataset.vastBound = '1';
         closeBtn.addEventListener('click', () => {
-          this.finishAdFlow(this.rewardGranted, this.rewardGranted ? 'completed' : 'closed_early');
+          this.finishAdFlow(false, 'closed_early');
         });
       }
     },
@@ -149,17 +149,20 @@
     },
 
     finishAdFlow(rewardEarned, reason) {
+      if (!this.isPlaying) return;
+
       const cb = this.onResultCallback;
       this.onResultCallback = null;
-      logImaDiagnostic('finishAdFlow', { rewardEarned: Boolean(rewardEarned), reason });
+      this.isPlaying = false;
+      const earned = Boolean(rewardEarned && this.completedAd && reason === 'completed');
+      logImaDiagnostic('finishAdFlow', { rewardEarned: earned, reason });
       this.cleanupSession();
 
       if (typeof cb === 'function') {
         cb({
           placementId: AD_CONFIG.bypassQuestionAd.placementId,
           provider: AD_CONFIG.bypassQuestionAd.provider,
-          rewardEarned: Boolean(rewardEarned),
-          verified: Boolean(rewardEarned),
+          rewardEarned: earned,
           reason
         });
       }
@@ -170,7 +173,7 @@
 
       this.bindControls();
       this.isPlaying = true;
-      this.rewardGranted = false;
+      this.completedAd = false;
       this.onResultCallback = onResult;
 
       // Pause game background audio while ad modal is active
@@ -202,7 +205,7 @@
       // Timeout safeguard so a stalled VAST network call never locks gameplay
       clearTimeout(this.timeoutTimer);
       this.timeoutTimer = setTimeout(() => {
-        if (this.isPlaying && !this.rewardGranted) {
+        if (this.isPlaying) {
           logImaDiagnostic('timeout', {
             vastTagUrl: adSpec.vastTagUrl,
             origin: window.location.origin
@@ -304,20 +307,19 @@
           }
         );
 
-        // Grant reward ONLY when the video ad finishes completely
         this.adsManager.addEventListener(
           window.google.ima.AdEvent.Type.COMPLETE,
           () => {
             logImaDiagnostic('AdEvent.COMPLETE', 'Ad completed');
-            this.rewardGranted = true;
+            this.completedAd = true;
           }
         );
 
         this.adsManager.addEventListener(
           window.google.ima.AdEvent.Type.ALL_ADS_COMPLETED,
           () => {
-            logImaDiagnostic('AdEvent.ALL_ADS_COMPLETED', { rewardGranted: this.rewardGranted });
-            this.finishAdFlow(this.rewardGranted, this.rewardGranted ? 'completed' : 'ended_incomplete');
+            logImaDiagnostic('AdEvent.ALL_ADS_COMPLETED', { completedAd: this.completedAd });
+            this.finishAdFlow(this.completedAd, this.completedAd ? 'completed' : 'ended_incomplete');
           }
         );
 
@@ -438,6 +440,7 @@
       levelProgress: 'Level {level}: {current}/{total}',
       levelClearedBonus: '🏆 Level {level} Cleared! +{bonus} bonus {score}',
       levelCompletedAllTopics: 'Level {level} completed across all topics!',
+      levelClearedWithBypass: 'Level {level} cleared. Skipped questions do not earn the level bonus.',
       missionCompleteToast: '🎯 Mission complete! +{points} {score}',
       tvBypassToast: '📺 Video ad complete: Question bypassed.',
       vastLoading: 'Loading sponsored video...',
@@ -491,6 +494,7 @@
       levelProgress: 'Nivel {level}: {current}/{total}',
       levelClearedBonus: '🏆 ¡Nivel {level} completado! +{bonus} {score} extra',
       levelCompletedAllTopics: '¡Nivel {level} completado en todos los temas!',
+      levelClearedWithBypass: 'Nivel {level} superado. Las preguntas omitidas no dan el bonus.',
       missionCompleteToast: '🎯 ¡Misión completada! +{points} {score}',
       tvBypassToast: '📺 Anuncio completado: Pregunta omitida.',
       vastLoading: 'Cargando video patrocinado...',
@@ -544,6 +548,7 @@
       levelProgress: 'Niveau {level} : {current}/{total}',
       levelClearedBonus: '🏆 Niveau {level} réussi ! +{bonus} {score} bonus',
       levelCompletedAllTopics: 'Niveau {level} terminé sur tous les thèmes !',
+      levelClearedWithBypass: 'Niveau {level} terminé. Les questions passées ne donnent pas le bonus.',
       missionCompleteToast: '🎯 Mission terminée ! +{points} {score}',
       tvBypassToast: '📺 Vidéo terminée : Question passée.',
       vastLoading: 'Chargement de la vidéo sponsorisée...',
@@ -597,6 +602,7 @@
       levelProgress: 'المستوى {level}: {current}/{total}',
       levelClearedBonus: '🏆 تم إنهاء المستوى {level}! +{bonus} {score} إضافية',
       levelCompletedAllTopics: 'تم إكمال المستوى {level} في جميع المواضيع!',
+      levelClearedWithBypass: 'تم إنهاء المستوى {level}. الأسئلة المتخطاة لا تمنح مكافأة المستوى.',
       missionCompleteToast: '🎯 اكتملت المهمة! +{points} {score}',
       tvBypassToast: '📺 اكتمل الإعلان: تم تخطي السؤال.',
       vastLoading: 'جارٍ تحميل إعلان الفيديو...',
@@ -1185,6 +1191,7 @@
   let levelPools = {};
   let levelCursor = {};
   let answerLocked = false;
+  const bypassedLevels = new Set();
 
   function applyBackgroundTheme(topicName) {
     const bgLayer = document.getElementById('dynamic-bg-layer');
@@ -1205,6 +1212,7 @@
   }
 
   async function buildLevelPoolsAndStart() {
+    bypassedLevels.clear();
     const topics = Array.isArray(appConfig.selectedTopics) && appConfig.selectedTopics.length
       ? appConfig.selectedTopics
       : ['landmarks', 'flags', 'capitals'];
@@ -1312,16 +1320,18 @@
     });
   }
 
-  function advanceAfterQuestion(deltaPoints) {
+  function advanceAfterQuestion(deltaPoints, wasBypassed = false) {
     syncPlayerScore(DeviceVars.currentScore + deltaPoints, DeviceVars.currentLevel);
 
     const lvl = DeviceVars.currentLevel;
+    if (wasBypassed) bypassedLevels.add(lvl);
     const queue = getActiveLevelQueue();
     levelCursor[lvl] = (levelCursor[lvl] || 0) + 1;
 
     if (levelCursor[lvl] >= queue.length) {
       const bonus = getLevelCompletionBonus(lvl);
-      if (!DeviceVars.completedLevels.includes(lvl)) {
+      const clearedWithoutBypasses = !bypassedLevels.has(lvl);
+      if (!DeviceVars.completedLevels.includes(lvl) && clearedWithoutBypasses) {
         DeviceVars.completedLevels.push(lvl);
         DeviceVars.levelBonusPoints += bonus;
         syncPlayerScore(DeviceVars.currentScore + bonus, lvl);
@@ -1332,11 +1342,13 @@
             score: t('score')
           })
         );
-      } else {
+        markMissionComplete('m5');
+      } else if (clearedWithoutBypasses) {
         showToast(tf('levelCompletedAllTopics', { level: lvl }));
+      } else {
+        showToast(tf('levelClearedWithBypass', { level: lvl }));
       }
-
-      markMissionComplete('m5');
+      bypassedLevels.delete(lvl);
 
       if (lvl < 10) {
         const nextLvl = lvl + 1;
@@ -1397,7 +1409,7 @@
 
       if (result && result.rewardEarned) {
         showToast(t('tvBypassToast'));
-        advanceAfterQuestion(AD_CONFIG.bypassQuestionAd.pointDeltaOnBypass);
+        advanceAfterQuestion(AD_CONFIG.bypassQuestionAd.pointDeltaOnBypass, true);
       } else {
         // Fallback: unlock gameplay on the current question without granting reward
         answerLocked = false;
@@ -1885,6 +1897,25 @@
     window.open(url, '_blank', 'noopener,noreferrer');
   }
 
+  function loadBannerAd() {
+    const slot = document.getElementById('banner-ad-slot');
+    if (!slot || slot.dataset.adScriptState === 'loading' || slot.dataset.adScriptState === 'loaded') return;
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://basekolprad.com/serve/integration/banner.js?token=798a0405a4599e3dd14f077a34f4bb0c&size={BANNER_SIZE_EX_728x90}';
+    script.onload = () => {
+      slot.dataset.adScriptState = 'loaded';
+    };
+    script.onerror = () => {
+      slot.dataset.adScriptState = '';
+      console.error('GTaro banner script failed to load.');
+    };
+
+    slot.dataset.adScriptState = 'loading';
+    slot.appendChild(script);
+  }
+
   function navigateTo(screenId) {
     if (VastAdController.isPlaying) return;
 
@@ -1910,7 +1941,10 @@
     } else {
       document.body.classList.remove('landing-light-mode');
       document.body.classList.add('subscreen-mode');
-      if (bannerSlot) bannerSlot.classList.remove('hidden');
+      if (bannerSlot) {
+        bannerSlot.classList.remove('hidden');
+        loadBannerAd();
+      }
     }
 
     if (screenId === 'screen-play') {
@@ -2017,7 +2051,7 @@
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (VastAdController.isPlaying) {
-          VastAdController.finishAdFlow(VastAdController.rewardGranted, 'closed_early');
+          VastAdController.finishAdFlow(false, 'closed_early');
           return;
         }
         closeDrawer();
