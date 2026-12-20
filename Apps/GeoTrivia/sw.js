@@ -1,10 +1,10 @@
-const CACHE_NAME = 'bekeirat-geo-trivia-4lang-v4';
+const CACHE_NAME = 'bekeirat-geo-trivia-4lang-v5';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './index.css',
   './index.js',
-  './assets/app-icon.png'
+  './assets/App_icon.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -26,7 +26,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  const isJson = event.request.url.endsWith('.json');
+  const isJson = new URL(event.request.url).pathname.endsWith('.json');
 
   if (isJson) {
     event.respondWith(
@@ -38,7 +38,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.match(event.request, { ignoreSearch: true }))
     );
     return;
   }

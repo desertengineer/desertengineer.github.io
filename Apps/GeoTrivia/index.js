@@ -403,6 +403,8 @@
       privacyPolicy: 'Privacy Policy',
       selectLanguage: 'Select Language',
       notifications: 'NOTIFICATIONS',
+      notif1: '🌍 Multi-topic level progression (Levels 1–10) is active.',
+      notif2: '📦 Collect points to unlock all 10 Level Packs!',
       play: 'PLAY',
       bonusGames: 'BONUS GAMES',
       missions: 'MISSIONS',
@@ -454,6 +456,8 @@
       privacyPolicy: 'Política de Privacidad',
       selectLanguage: 'Seleccionar Idioma',
       notifications: 'NOTIFICACIONES',
+      notif1: '🌍 La progresión por niveles y temas (1–10) está activa.',
+      notif2: '📦 ¡Consigue puntos para desbloquear los 10 paquetes de niveles!',
       play: 'JUGAR',
       bonusGames: 'JUEGOS EXTRA',
       missions: 'MISIONES',
@@ -505,6 +509,8 @@
       privacyPolicy: 'Politique de Confidentialité',
       selectLanguage: 'Choisir la Langue',
       notifications: 'NOTIFICATIONS',
+      notif1: '🌍 La progression multi-thèmes (niveaux 1 à 10) est active.',
+      notif2: '📦 Gagnez des points pour débloquer les 10 packs de niveaux !',
       play: 'JOUER',
       bonusGames: 'JEUX BONUS',
       missions: 'MISSIONS',
@@ -556,6 +562,8 @@
       privacyPolicy: 'سياسة الخصوصية',
       selectLanguage: 'اختر اللغة',
       notifications: 'الإشعارات',
+      notif1: '🌍 تقدم المستويات عبر مواضيع متعددة (1–10) نشط.',
+      notif2: '📦 اجمع النقاط لفتح حزم المستويات العشر!',
       play: 'العب',
       bonusGames: 'ألعاب إضافية',
       missions: 'المهام',
@@ -671,6 +679,11 @@
       player.level = Math.max(DeviceVars.currentLevel, DeviceVars.maxLevelReached);
     }
     DeviceVars.leaderboard.sort((a, b) => b.score - a.score || b.level - a.level);
+
+    const scoreMission = DeviceVars.missions.find((mission) => mission.id === 'm6');
+    if (DeviceVars.currentScore >= 200 && scoreMission && !scoreMission.completed) {
+      markMissionComplete('m6');
+    }
   }
 
   function saveDeviceVars() {
@@ -1301,7 +1314,6 @@
 
   function advanceAfterQuestion(deltaPoints) {
     syncPlayerScore(DeviceVars.currentScore + deltaPoints, DeviceVars.currentLevel);
-    if (DeviceVars.currentScore >= 200) markMissionComplete('m6');
 
     const lvl = DeviceVars.currentLevel;
     const queue = getActiveLevelQueue();
@@ -1358,6 +1370,7 @@
 
     const buttons = document.querySelectorAll('#choices-grid .choice-btn');
     buttons.forEach((b) => (b.disabled = true));
+    markMissionComplete('m1');
 
     if (idx === correctIdx) {
       btn.classList.add('correct');
@@ -1901,7 +1914,6 @@
     }
 
     if (screenId === 'screen-play') {
-      markMissionComplete('m1');
       initPlayScreen();
     } else if (screenId === 'screen-bonus') {
       initBonusScreen();

@@ -4,8 +4,8 @@
   "defaultLanguage": "En",
   "supportedLanguages": ["En", "Es", "Fr", "Ar"],
   "directories": {
-    "app": "Geography_Trivia_App",
-    "appAssets": "Geography_Trivia_App/assets",
+    "app": "Apps/GeoTrivia",
+    "appAssets": "Apps/GeoTrivia/assets",
     "commons": "Commons",
     "audio": "Commons/Audio",
     "backgrounds": "Commons/Backgrounds",
