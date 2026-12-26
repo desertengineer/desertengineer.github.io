@@ -1543,6 +1543,21 @@
             }
         }
     </style>
+    <script async data-ad-client="ca-pub-2658659289706339" data-ad-frequency-hint="30s"
+        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2658659289706339"
+        crossorigin="anonymous"></script>
+    <script>
+        // AdSense H5 Games Ads (Ad Placement API)
+        window.adsbygoogle = window.adsbygoogle || [];
+        const adBreak = window.adConfig = function (o) { adsbygoogle.push(o); };
+        let h5AdsReady = false;
+        adConfig({ preloadAdBreaks: 'on', onReady: () => { h5AdsReady = true; } });
+        // Start the next round straight away if ads are blocked or not loaded.
+        function playWithBreak(name, go) {
+            if (!h5AdsReady) return go();
+            adBreak({ type: 'next', name: name, adBreakDone: () => go() });
+        }
+    </script>
 </head>
 
 <body class="h-screen w-screen flex flex-col items-center">
@@ -1826,7 +1841,7 @@
             <p id="level-final-score" class="text-8xl english-stroke text-white filter drop-shadow-lg mt-2"
                 aria-label="Your final score">0</p>
         </div>
-        <button class="game-btn btn-green animate-pulse" onclick="startNextLevel()"
+        <button class="game-btn btn-green animate-pulse" onclick="playWithBreak('next-level', startNextLevel)"
             aria-label="Continue to next level"><i class="fa-solid fa-forward-step" aria-hidden="true"></i> Next
             Level</button>
         <button class="game-btn btn-orange mt-5" onclick="returnToMenu()" aria-label="Return to main menu"><i
@@ -1841,7 +1856,7 @@
             <p id="final-score" class="text-8xl english-stroke text-yellow-400 filter drop-shadow-lg mt-2"
                 aria-label="Your final score">0</p>
         </div>
-        <button id="retry-btn" class="game-btn btn-green mb-3" onclick="retryCurrentMode()"
+        <button id="retry-btn" class="game-btn btn-green mb-3" onclick="playWithBreak('retry', retryCurrentMode)"
             aria-label="Play again"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Play Again</button>
         <button class="game-btn btn-blue" onclick="returnToMenu()" aria-label="Return to main menu"><i
                 class="fa-solid fa-house" aria-hidden="true"></i> Main Menu</button>

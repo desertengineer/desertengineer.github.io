@@ -7,10 +7,22 @@
     <meta name="theme-color" content="#0A192F">
     <meta name="google-adsense-account" content="ca-pub-2658659289706339">
     <title>Tile Master 2048</title>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2658659289706339"
-     crossorigin="anonymous"></script>
-      <script async src="https://googlesyndication.com" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="./index.css" /> 
+    <script async data-ad-client="ca-pub-2658659289706339" data-ad-frequency-hint="30s"
+        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2658659289706339"
+        crossorigin="anonymous"></script>
+    <script>
+        // AdSense H5 Games Ads (Ad Placement API)
+        window.adsbygoogle = window.adsbygoogle || [];
+        const adBreak = window.adConfig = function (o) { adsbygoogle.push(o); };
+        let h5AdsReady = false;
+        adConfig({ preloadAdBreaks: 'on', onReady: () => { h5AdsReady = true; } });
+        // Start the next round straight away if ads are blocked or not loaded.
+        function playWithBreak(name, go) {
+            if (!h5AdsReady) return go();
+            adBreak({ type: 'next', name: name, adBreakDone: () => go() });
+        }
+    </script>
 </head>
 
 <body>

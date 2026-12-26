@@ -243,8 +243,8 @@ function hideMessage() {
 }
 
 // Event Listeners
-newGameBtn.addEventListener('click', initGame);
-overlayNewGameBtn.addEventListener('click', initGame);
+newGameBtn.addEventListener('click', () => playWithBreak('new-game', initGame));
+overlayNewGameBtn.addEventListener('click', () => playWithBreak('new-game', initGame));
 continueBtn.addEventListener('click', hideMessage);
 
 const iconSoundOn = document.getElementById('icon-sound-on');

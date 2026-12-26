@@ -3,21 +3,10 @@
 
 <head>
     <!-- Start of 3rd parties DATA -->
-    <!-- 1. Ezoic Privacy Scripts (Must load FIRST; keep data-cfasync="false" before src) -->
-    <script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
-    <script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
 
-    <!-- 2. Ezoic Main Header & Analytics Scripts -->
-    <script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
-    <script>
-        window.ezstandalone = window.ezstandalone || {};
-        ezstandalone.cmd = ezstandalone.cmd || [];
-    </script>
-    <script src="//ezoicanalytics.com/analytics.js"></script>
 
     <!-- 3. Others -->
     <meta name="google-adsense-account" content="ca-pub-2658659289706339">
-    <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
     <!-- End of 3rd parties DATA -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -184,19 +173,9 @@
         <div id="after-header-ads">
             <div id="inmobi-ad-container"></div>
             <div>
-                <script type="text/javascript">
-                    aclib.runBanner({
-                        zoneId: '12525602',
-                    });
-                </script>
             </div>
 
         </div>
-    <script>
-        ezstandalone.cmd.push(function () {
-            ezstandalone.showAds({ location: "bottom_of_page" });
-        });
-    </script>
     </main>
     <!-- Footer -->
     <footer class="bg-gray-900 text-gray-400 py-12 px-4 text-center border-t border-gray-800/80 mt-auto">
@@ -329,7 +308,7 @@
             const playerContainer = document.getElementById('player-container');
 
             if (playUrl && playUrl !== '#') {
-                playerContainer.innerHTML = `<iframe src="${playUrl}" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true" scrolling="no"></iframe>`;
+                playerContainer.innerHTML = `<iframe src="${playUrl}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-orientation-lock" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true" scrolling="no"></iframe>`;
             } else {
                 playerContainer.innerHTML = `<div class="w-full h-full flex items-center justify-center p-8 text-center text-red-400">Game source URL is not available.</div>`;
             }
@@ -348,11 +327,6 @@
         }
     </script>
     <script src="../js/register-sw.js"></script>
-    <script type="text/javascript">
-        aclib.runVideoSlider({
-            zoneId: '12517310',
-        });
-    </script>
 
 </body>
 
