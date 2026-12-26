@@ -12,7 +12,7 @@
  * with "Cache-Control: no-cache", and register it with updateViaCache:'none'.
  */
 
-const VERSION = 'v3-20261203e';
+const VERSION = 'v4-20261226';
 const STATIC_CACHE = `bk-static-${VERSION}`;
 const PAGES_CACHE = `bk-pages-${VERSION}`;
 const DATA_CACHE = `bk-data-${VERSION}`;
@@ -45,7 +45,7 @@ const PRECACHE_STATIC = [
 ];
 
 // Catalog data. Swap for a slim file (e.g. top 40 games) if all.json is large.
-const PRECACHE_DATA = ['/data/all.json'];
+const PRECACHE_DATA = ['/data/game_index.json'];
 
 // Third-party files the page needs in order to LOOK right. Tailwind's CDN
 // script generates your CSS at runtime, so without it the offline page is
@@ -295,7 +295,10 @@ async function handleData(event) {
     // still shows games (e.g. Tuesday's file is missing but Monday's exists).
     const exact = await cache.match(key);
     if (exact) return exact;
-    const keys = await cache.keys();
+    // Only a game catalog can stand in for another game catalog.
+    const keys = url.pathname.startsWith('/data/all')
+        ? (await cache.keys()).filter((k) => new URL(k.url).pathname.startsWith('/data/all'))
+        : [];
     if (keys.length) {
         const any = await cache.match(keys[0]);
         if (any) return any;
