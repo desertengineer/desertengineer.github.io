@@ -21,3 +21,9 @@ cpmstar.com, 23984, RESELLER
 google.com, pub-7020262665364086, RESELLER, f08c47fec0942fa0
 spotxchange.com, 238406, RESELLER, 7842df1d2fe2db34
 spotx.tv, 238406, RESELLER, 7842df1d2fe2db34
+
+# --- Wortise: paste the lines from the Wortise dashboard below ---
+
+# --- MyBid: paste the lines from the MyBid dashboard below (if provided) ---
+
+# --- basekolprad: paste lines below only if its account provides them ---
