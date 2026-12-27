@@ -13,6 +13,21 @@
   <!-- Google IMA HTML5 SDK for VAST Tag Playback -->
   <script src="https://imasdk.googleapis.com/js/sdkloader/ima3.js"></script>
   <link rel="stylesheet" href="./index.css" />
+  <script>
+    // AdSense H5 Games Ads: website only, not inside packaged app builds.
+    let h5AdsReady = false;
+    if (location.hostname === 'bekeiratsoftwares.com') {
+      window.adsbygoogle = window.adsbygoogle || [];
+      window.adBreak = window.adConfig = function (o) { adsbygoogle.push(o); };
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.crossOrigin = 'anonymous';
+      tag.dataset.adFrequencyHint = '30s';
+      tag.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2658659289706339';
+      document.head.appendChild(tag);
+      adConfig({ preloadAdBreaks: 'on', onReady: () => { h5AdsReady = true; } });
+    }
+  </script>
 </head>
 
 <body class="landing-light-mode">
