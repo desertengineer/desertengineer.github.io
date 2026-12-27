@@ -14,6 +14,19 @@
   <script src="../js/tailwindcss.js"></script>
   <link rel="stylesheet" href="../css/index.css" />
   <link rel="stylesheet" href="./privacy.css" />
+    <!-- Google Analytics (website only) -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        if (location.hostname === 'bekeiratsoftwares.com') {
+            const ga = document.createElement('script');
+            ga.async = true;
+            ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-XCGXELT421';
+            document.head.appendChild(ga);
+            gtag('js', new Date());
+            gtag('config', 'G-XCGXELT421');
+        }
+    </script>
 </head>
 
 <body>
