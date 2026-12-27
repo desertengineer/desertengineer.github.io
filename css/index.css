@@ -83,7 +83,10 @@ button, input {
 }
 
 .hero-banner {
+    /* PNG kept as a fallback declaration; browsers that support WebP (all
+     * modern ones) use the 24 KB WebP below instead of the 296 KB PNG. */
     background: linear-gradient(rgba(11, 15, 25, 0.85), rgba(11, 15, 25, 0.9)), url('../assets/hero_emblem-1250x320.png');
+    background: linear-gradient(rgba(11, 15, 25, 0.85), rgba(11, 15, 25, 0.9)), url('../assets/hero_emblem-1250x320.webp');
     background-color: #0f172a;
     background-size: cover;
     background-position: center;

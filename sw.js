@@ -12,7 +12,7 @@
  * with "Cache-Control: no-cache", and register it with updateViaCache:'none'.
  */
 
-const VERSION = 'v7-20261227';
+const VERSION = 'v8-20261227';
 const STATIC_CACHE = `bk-static-${VERSION}`;
 const PAGES_CACHE = `bk-pages-${VERSION}`;
 const DATA_CACHE = `bk-data-${VERSION}`;
@@ -41,7 +41,7 @@ const PRECACHE_STATIC = [
     '/js/games.js',
     '/assets/favicon.png',
     '/assets/Bekeirat-Software-120x120.png',
-    '/assets/hero_emblem-1250x320.png'
+    '/assets/hero_emblem-1250x320.webp'
 ];
 
 // Catalog data. Swap for a slim file (e.g. top 40 games) if all.json is large.
