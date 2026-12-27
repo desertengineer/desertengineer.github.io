@@ -23,6 +23,8 @@
             adBreak({ type: 'next', name: name, adBreakDone: () => go() });
         }
     </script>
+    <script src="https://imasdk.googleapis.com/js/sdkloader/ima3.js"></script>
+    <script src="/js/rewarded-video.js"></script>
 </head>
 
 <body>
@@ -40,6 +42,7 @@
                 <span id="best-score" class="info-value">0</span>
             </div>
 
+            <button type="button" class="btn btn-primary undo-btn">▶ Watch video: Undo</button>
             <button id="new-game-btn" class="btn btn-primary">
                 New Game
             </button>
@@ -93,6 +96,7 @@
                 <p id="message-subtitle"></p>
                 <div class="overlay-buttons">
                     <button id="continue-btn" class="btn btn-secondary" style="display: none;">Continue</button>
+                    <button type="button" class="btn btn-primary undo-btn">▶ Watch video: Undo</button>
                     <button id="overlay-new-game-btn" class="btn btn-primary">Try Again</button>
                 </div>
             </div>

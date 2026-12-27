@@ -12,7 +12,7 @@
  * with "Cache-Control: no-cache", and register it with updateViaCache:'none'.
  */
 
-const VERSION = 'v5-20261227';
+const VERSION = 'v6-20261227';
 const STATIC_CACHE = `bk-static-${VERSION}`;
 const PAGES_CACHE = `bk-pages-${VERSION}`;
 const DATA_CACHE = `bk-data-${VERSION}`;
@@ -30,7 +30,7 @@ const PRECACHE_PAGES = [
     '/pages/games.html',
     '/pages/game.html',
     '/pages/about.html',
-    '/pages/contact us.html'
+    '/pages/contacts.html'
 ];
 
 // Same-origin static files your pages actually load.

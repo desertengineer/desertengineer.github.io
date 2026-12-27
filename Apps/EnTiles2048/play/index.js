@@ -3,6 +3,7 @@ let score = 0;
 let bestScore = localStorage.getItem('tileMasterBestScore') || 0;
 let gameWon = false;
 let gameLost = false;
+let lastState = null; // board and score before the latest move
 let soundEnabled = true;
 
 const newGameBtn = document.getElementById('new-game-btn');
@@ -68,6 +69,7 @@ function playMilestoneSound() {
 
 function initGame() {
     console.log("Initializing game...");
+    lastState = null;
     if (!tilesContainer) return;
 
     board = [...Array(4)].map(() => Array(4).fill(0));
@@ -164,6 +166,7 @@ function move(direction) {
     if ((gameWon && overlay.classList.contains('active')) || gameLost) return;
 
     let oldBoard = JSON.stringify(board);
+    let oldScore = score;
     let mergedTiles = [];
 
     if (direction === 'left') {
@@ -196,6 +199,7 @@ function move(direction) {
     }
 
     if (oldBoard !== JSON.stringify(board)) {
+        lastState = { board: JSON.parse(oldBoard), score: oldScore };
         let newTile = addRandomTile();
         renderBoard(newTile ? [newTile] : [], mergedTiles);
         updateScore();
@@ -312,3 +316,17 @@ gridElement.addEventListener("touchend", (e) => {
 window.addEventListener("load", () => {
     initGame();
 });
+// Rewarded video: undo the latest move
+document.querySelectorAll('.undo-btn').forEach((btn) => btn.addEventListener('click', () => {
+    if (!lastState) return;
+    showRewardedVideo((watched) => {
+        if (!watched || !lastState) return;
+        board = lastState.board;
+        score = lastState.score;
+        lastState = null;
+        gameLost = false;
+        hideMessage();
+        updateScore();
+        renderBoard([]);
+    });
+}));

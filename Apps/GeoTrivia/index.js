@@ -1328,6 +1328,8 @@
     const queue = getActiveLevelQueue();
     levelCursor[lvl] = (levelCursor[lvl] || 0) + 1;
 
+    const levelFinished = levelCursor[lvl] >= queue.length;
+
     if (levelCursor[lvl] >= queue.length) {
       const bonus = getLevelCompletionBonus(lvl);
       const clearedWithoutBypasses = !bypassedLevels.has(lvl);
@@ -1370,9 +1372,22 @@
     saveDeviceVars();
     updateHud();
 
-    setTimeout(() => {
+    const showNext = () => {
       answerLocked = false;
       renderQuestion();
+    };
+
+    setTimeout(() => {
+      // Natural break between levels. answerLocked stays true until the ad closes.
+      if (!levelFinished || !h5AdsReady) return showNext();
+      let resumeAudio = false;
+      adBreak({
+        type: 'next',
+        name: 'level-complete',
+        beforeAd: () => { resumeAudio = !ambientAudio.paused; ambientAudio.pause(); },
+        afterAd: () => { if (resumeAudio) ambientAudio.play().catch(() => {}); },
+        adBreakDone: () => showNext()
+      });
     }, 220);
   }
 
@@ -1903,7 +1918,7 @@
 
     const script = document.createElement('script');
     script.async = true;
-    script.src = 'https://basekolprad.com/serve/integration/banner.js?token=798a0405a4599e3dd14f077a34f4bb0c&size={BANNER_SIZE_EX_728x90}';
+    script.src = 'https://basekolprad.com/serve/integration/banner.js?token=798a0405a4599e3dd14f077a34f4bb0c&size=728x90';
     script.onload = () => {
       slot.dataset.adScriptState = 'loaded';
     };

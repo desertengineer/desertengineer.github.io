@@ -1558,6 +1558,8 @@
             adBreak({ type: 'next', name: name, adBreakDone: () => go() });
         }
     </script>
+    <script src="https://imasdk.googleapis.com/js/sdkloader/ima3.js"></script>
+    <script src="/js/rewarded-video.js"></script>
 </head>
 
 <body class="h-screen w-screen flex flex-col items-center">
@@ -3038,39 +3040,20 @@
             actionsEl.classList.add('hidden');
             progressBox.classList.remove('hidden');
 
-            // Hook for external HTML5 Ad SDKs (e.g. Poki, CrazyGames, AdSense H5)
-            if (typeof window.onRewardedAdRequest === 'function') {
-                window.onRewardedAdRequest(() => {
-                    videoRescuesUsed++;
-                    closeNoMovesModal();
-                    dealPlayableDockSet(true);
-                    showFloatingText("Bonus Blocks!", window.innerWidth / 2, window.innerHeight / 2, "txt-blitz");
-                });
-                return;
-            }
-
-            let secondsLeft = 3;
-            progressFill.style.width = '10%';
-            statusText.innerText = `Watching Rewarded Video... ${secondsLeft}s`;
-
-            if (adTimerInterval) clearInterval(adTimerInterval);
-            adTimerInterval = setInterval(() => {
-                secondsLeft--;
-                const pct = Math.min(100, ((3 - secondsLeft) / 3) * 100);
-                progressFill.style.width = `${pct}%`;
-
-                if (secondsLeft > 0) {
-                    statusText.innerText = `Watching Rewarded Video... ${secondsLeft}s`;
-                    playTone(500, 'sine', 0.06);
-                } else {
-                    clearInterval(adTimerInterval);
-                    adTimerInterval = null;
-                    videoRescuesUsed++;
-                    closeNoMovesModal();
-                    dealPlayableDockSet(true);
-                    showFloatingText("Video Reward!", window.innerWidth / 2, window.innerHeight / 2, "txt-blitz");
+            statusText.innerText = 'Loading video...';
+            progressFill.style.width = '100%';
+            window.showRewardedVideo((watched) => {
+                progressBox.classList.add('hidden');
+                actionsEl.classList.remove('hidden');
+                if (!watched) {
+                    showFloatingText("No video reward", window.innerWidth / 2, window.innerHeight / 2, "txt-blitz");
+                    return;
                 }
-            }, 1000);
+                videoRescuesUsed++;
+                closeNoMovesModal();
+                dealPlayableDockSet(true);
+                showFloatingText("Video Reward!", window.innerWidth / 2, window.innerHeight / 2, "txt-blitz");
+            });
         }
 
         function declineRescueAndEnd() {
