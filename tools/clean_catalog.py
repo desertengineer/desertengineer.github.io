@@ -1,4 +1,4 @@
-"""Delete brand-name games and repeated titles from data/all*.json, then rebuild the index.
+"""Delete untitled and brand-name games, and repeated titles, from data/all*.json, then rebuild the index.
 
 Run from the site root:   python tools/clean_catalog.py          (preview only)
                           python tools/clean_catalog.py --apply  (change files)
@@ -34,14 +34,17 @@ for game in read('data/all.json')[0]:
     key = re.sub(r'\W+', '', title.lower())
     if gid(game) in KEEP:
         titles.add(key)
+    elif not title:
+        removed[gid(game)] = ('untitled', title)
     elif BRAND.search(title):
         removed[gid(game)] = ('brand', title)
     elif key and key in titles:
         removed[gid(game)] = ('duplicate', title)
     titles.add(key)
 
-brands = sum(r == 'brand' for r, _ in removed.values())
-print(f'{len(removed)} games to delete: {brands} brand names, {len(removed) - brands} repeated titles')
+count = {k: sum(r == k for r, _ in removed.values()) for k in ('brand', 'duplicate', 'untitled')}
+print(f"{len(removed)} games to delete: {count['brand']} brand names, "
+      f"{count['duplicate']} repeated titles, {count['untitled']} untitled")
 
 with open('removed_games.csv', 'w', newline='', encoding='utf-8-sig') as f:
     csv.writer(f).writerows([['ID', 'Reason', 'Title'], *[[i, r, t] for i, (r, t) in removed.items()]])
