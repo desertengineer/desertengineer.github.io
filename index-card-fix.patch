@@ -1,0 +1,60 @@
+diff --git a/index.html b/index.html
+index df7eeeb..fd51644 100644
+--- a/index.html
++++ b/index.html
+@@ -1098,20 +1098,20 @@
+                     </div>
+                 </a>
+ 
+-                <a href="./pages/game.html?id=GPC67715" onclick="saveGameSession('GPC67715')"
++                <a href="./pages/game.html?id=GM87958" onclick="saveGameSession('GM87958')"
+                     class="group bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 hover:border-cyan-500/50 transition-all duration-300 flex flex-col shadow-lg">
+                     <div class="relative aspect-square overflow-hidden bg-slate-950">
+-                        <img src="https://img.gamepix.com/games/mr-racer-car-racing-game/cover/mr-racer-car-racing-game.png?w=320"
+-                            alt="MR RACER - Car Racing" loading="lazy" decoding="async" width="180" height="180"
++                        <img src="https://img.gamemonetize.com/5lvm7dgodoay2myw73rbj3bb882qn9pr/512x384.jpg"
++                            alt="Animals Go Kart 2" loading="lazy" decoding="async" width="180" height="180"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+-                            onerror="this.src='https://placehold.co/400x400/1e293b/60a5fa?text=MR%20RACER%20-%20Car%20Racing'">
++                            onerror="this.src='https://placehold.co/400x400/1e293b/60a5fa?text=Animals%20Go%20Kart%202'">
+                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent">
+                         </div>
+                     </div>
+                     <div class="p-3 bg-slate-900 flex items-center justify-between gap-1 flex-1">
+                         <h3
+                             class="text-xs font-bold text-gray-200 group-hover:text-cyan-400 transition-colors truncate">
+-                            MR RACER - Car Racing</h3>
++                            Animals Go Kart 2</h3>
+                     </div>
+                 </a>
+ 
+@@ -1610,14 +1610,14 @@
+                     </div>
+                 </a>
+ 
+-                <a href="./pages/game.html?id=GPC67715" onclick="saveGameSession('GPC67715')"
++                <a href="./pages/game.html?id=GM87958" onclick="saveGameSession('GM87958')"
+                     class="carousel-card flex-none w-48 sm:w-52 bg-slate-900/90 rounded-2xl overflow-hidden border border-slate-800 hover:border-cyan-500/50 transition-all group duration-300 shadow-lg flex flex-col"
+                     style="min-width: 220px;">
+                     <div class="relative aspect-square overflow-hidden bg-slate-950 shrink-0">
+-                        <img src="https://img.gamepix.com/games/mr-racer-car-racing-game/cover/mr-racer-car-racing-game.png?w=320"
+-                            alt="MR RACER - Car Racing" loading="lazy" decoding="async" width="200" height="200"
++                        <img src="https://img.gamemonetize.com/5lvm7dgodoay2myw73rbj3bb882qn9pr/512x384.jpg"
++                            alt="Animals Go Kart 2" loading="lazy" decoding="async" width="200" height="200"
+                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+-                            onerror="this.src='https://placehold.co/400x400/1e293b/60a5fa?text=MR%20RACER%20-%20Car%20Racing'">
++                            onerror="this.src='https://placehold.co/400x400/1e293b/60a5fa?text=Animals%20Go%20Kart%202'">
+                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent">
+                         </div>
+                         <span
+@@ -1627,8 +1627,8 @@
+                     </div>
+                     <div class="p-3 bg-slate-900 flex items-center justify-between gap-2 flex-1">
+                         <h3 class="text-xs font-bold text-gray-200 group-hover:text-cyan-400 transition-colors truncate"
+-                            title="MR RACER - Car Racing">
+-                            MR RACER - Car Racing
++                            title="Animals Go Kart 2">
++                            Animals Go Kart 2
+                         </h3>
+                         <div
+                             class="p-1.5 rounded-lg bg-slate-800 text-gray-400 group-hover:bg-cyan-500/20 group-hover:text-cyan-400 transition-all shrink-0">
