@@ -81,6 +81,19 @@
             box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
         }
     </style>
+    <!-- Google Analytics (website only) -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        if (location.hostname === 'bekeiratsoftwares.com') {
+            const ga = document.createElement('script');
+            ga.async = true;
+            ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-XCGXELT421';
+            document.head.appendChild(ga);
+            gtag('js', new Date());
+            gtag('config', 'G-XCGXELT421');
+        }
+    </script>
 </head>
 
 <body class="bg-[#0b0f19] text-gray-100 flex flex-col min-h-screen antialiased">

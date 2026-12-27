@@ -1560,6 +1560,19 @@
     </script>
     <script src="https://imasdk.googleapis.com/js/sdkloader/ima3.js"></script>
     <script src="/js/rewarded-video.js"></script>
+    <!-- Google Analytics (website only) -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        if (location.hostname === 'bekeiratsoftwares.com') {
+            const ga = document.createElement('script');
+            ga.async = true;
+            ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-XCGXELT421';
+            document.head.appendChild(ga);
+            gtag('js', new Date());
+            gtag('config', 'G-XCGXELT421');
+        }
+    </script>
 </head>
 
 <body class="h-screen w-screen flex flex-col items-center">

@@ -75,6 +75,19 @@
             border: none;
         }
     </style>
+    <!-- Google Analytics (website only) -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        if (location.hostname === 'bekeiratsoftwares.com') {
+            const ga = document.createElement('script');
+            ga.async = true;
+            ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-XCGXELT421';
+            document.head.appendChild(ga);
+            gtag('js', new Date());
+            gtag('config', 'G-XCGXELT421', { send_page_view: false });
+        }
+    </script>
 </head>
 
 <body class="text-gray-100 min-h-screen flex flex-col antialiased">
@@ -289,6 +302,8 @@
             document.head.appendChild(canonical);
 
             document.getElementById('page-title').textContent = `${game.title} - Bekeirat Software`;
+            // Report the view once the real game name is known
+            gtag('event', 'page_view', { page_title: game.title + ' | Game', page_location: location.href });
             document.getElementById('meta-description').content = game.description || `Play ${game.title} online at Bekeirat Software.`;
 
             document.getElementById('game-title').textContent = game.title;
