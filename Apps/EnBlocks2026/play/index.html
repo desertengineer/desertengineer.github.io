@@ -2937,13 +2937,15 @@
             const modalBtn = document.getElementById('modal-shuffle-btn');
 
             if (badge) {
-                badge.innerText = freeShufflesLeft;
+                badge.innerText = freeShufflesLeft > 0 ? freeShufflesLeft : '▶';
                 badge.className = freeShufflesLeft > 0
                     ? "absolute -top-2 -right-2 bg-green-500 text-white text-xs font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow"
                     : "absolute -top-2 -right-2 bg-gray-500 text-white text-xs font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow";
             }
             if (headerBtn) {
-                headerBtn.style.opacity = freeShufflesLeft > 0 ? '1' : '0.55';
+                headerBtn.setAttribute('aria-label', freeShufflesLeft > 0
+                    ? 'Shuffle current blocks'
+                    : 'Watch a video to get one more shuffle');
             }
             if (modalCount) modalCount.innerText = freeShufflesLeft;
             if (modalBtn) {
@@ -2993,8 +2995,14 @@
             if (isVsMode || isGameEnded || isRescueModalOpen) return;
             if (document.getElementById('dock-shield').style.display === 'block') return;
             if (freeShufflesLeft <= 0) {
-                showFloatingText("No Free Shuffles!", window.innerWidth / 2, window.innerHeight / 2, "txt-cool");
-                playTone(220, 'sawtooth', 0.15);
+                // Out of shuffles: a fully watched video earns one more
+                window.showRewardedVideo((watched) => {
+                    if (watched) {
+                        freeShufflesLeft++;
+                        updateShuffleUI();
+                    }
+                    showFloatingText(watched ? "+1 Shuffle!" : "No video reward", window.innerWidth / 2, window.innerHeight / 2, "txt-cool");
+                });
                 return;
             }
             freeShufflesLeft--;
