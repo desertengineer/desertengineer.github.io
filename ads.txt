@@ -8,7 +8,7 @@
 google.com, pub-2658659289706339, DIRECT, f08c47fec0942fa0
 
 # --- InMobi (website inventory "Bekeirat Software", key 10000251624) ---
-inmobi.com, 10000251624, DIRECT, 83e75a7ae333ca9d
+inmobi.com, 81f9aad06b964062bd27e64926c8cdee, DIRECT, 83e75a7ae333ca9d
 
 # --- Playgama (game distribution partner) ---
 playgama.com, p_8249edec-80aa-43a7-859b-a20442eb3ac9, DIRECT
