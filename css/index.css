@@ -301,3 +301,8 @@ button, input {
         padding: 0.55rem 0.75rem;
     }
 }
+.inmobi-banner-slot {
+    width: 100%;
+    min-height: 90px;
+    overflow: hidden;
+}
