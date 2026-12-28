@@ -1,9 +1,9 @@
 # ====================================================================
 # Bekeirat Software - app-ads.txt
 # Domain: bekeiratsoftwares.com
-# No mobile app inventory is currently monetized under this domain.
-# Add entries here only when an app monetization account (e.g. AdMob
-# or an InMobi app property) is linked to bekeiratsoftwares.com.
+# App inventory: Bekeirat Apps (Wortise monetization).
+# The records below were supplied by Wortise - keep them verbatim and
+# update them only when Wortise publishes a new list.
 # ====================================================================
 =================== wortise START ==========================================
 #Google 17-11-2026#
