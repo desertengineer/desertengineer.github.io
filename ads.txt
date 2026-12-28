@@ -22,8 +22,8 @@ google.com, pub-7020262665364086, RESELLER, f08c47fec0942fa0
 spotxchange.com, 238406, RESELLER, 7842df1d2fe2db34
 spotx.tv, 238406, RESELLER, 7842df1d2fe2db34
 
-# --- Wortise: paste the lines from the Wortise dashboard below ---
-
-# --- MyBid: paste the lines from the MyBid dashboard below (if provided) ---
+# --- Wortise: paste the lines from the Wortise dashboard below --- 
+wortise.com, 9e41f1c5-2c86-4e03-a850-1a946e84fea4, DIRECT
+google.com, pub-1912561085588771, RESELLER, f08c47fec0942fa0
 
 # --- basekolprad: paste lines below only if its account provides them ---
