@@ -1,0 +1,110 @@
+name: Curate Partner Games
+
+on:
+  workflow_dispatch:
+    inputs:
+      cap:
+        description: "Max games per primary category"
+        required: false
+        default: "40"
+        type: string
+      shards:
+        description: "Number of daily shards (all_1.json .. all_N.json)"
+        required: false
+        default: "7"
+        type: string
+  push:
+    branches:
+      - dev-testing
+    paths:
+      - "feeds-raw/**"
+      - "tools/curate_partner_games.py"
+      - "tools/build_game_index.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: curate-partner-games-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  curate-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout dev-testing
+        uses: actions/checkout@v4
+        with:
+          ref: dev-testing
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Curate partner feeds
+        run: |
+          CAP="${{ inputs.cap || '40' }}"
+          SHARDS="${{ inputs.shards || '7' }}"
+          python tools/curate_partner_games.py --feeds-dir feeds-raw --out-dir data --cap "$CAP" --shards "$SHARDS"
+
+      - name: Rebuild game index
+        run: python tools/build_game_index.py
+
+      - name: Validate curated catalog and index
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          all_path = Path("data/all.json")
+          index_path = Path("data/game_index.json")
+
+          assert all_path.exists(), "Missing data/all.json"
+          assert index_path.exists(), "Missing data/game_index.json"
+
+          games = json.loads(all_path.read_text(encoding="utf-8"))
+          index = json.loads(index_path.read_text(encoding="utf-8"))
+
+          assert isinstance(games, list) and len(games) > 0, "data/all.json must be a non-empty list"
+
+          ids = [g.get("id") for g in games]
+          assert all(ids), "Every game must have a non-empty id"
+          assert len(ids) == len(set(ids)), "Duplicate game ids detected in data/all.json"
+
+          expected_prefix = "https://bekeiratsoftwares.com/pages/game.html?id="
+          for g in games:
+              gid = g["id"]
+              assert g.get("embed") == f"{expected_prefix}{gid}", f"Bad embed URL for {gid}"
+              assert g.get("pageUrl") == f"{expected_prefix}{gid}", f"Bad pageUrl for {gid}"
+              assert "en" in (g.get("languages") or []), f"Missing en language for {gid}"
+
+          shard_ids = []
+          for i in range(1, 8):
+              shard_file = Path(f"data/all_{i}.json")
+              if shard_file.exists():
+                  shard_data = json.loads(shard_file.read_text(encoding="utf-8"))
+                  shard_ids.extend(g.get("id") for g in shard_data)
+          assert len(shard_ids) == len(set(shard_ids)), "Duplicate game ids across all_1..all_7 shards"
+
+          indexed_ids = set(index.keys()) if isinstance(index, dict) else {
+              item.get("id") for item in index if isinstance(item, dict)
+          }
+          missing = set(ids) - indexed_ids
+          assert not missing, f"game_index.json missing {len(missing)} curated game IDs"
+
+          print(f"Validated {len(games)} games and {len(indexed_ids)} index entries.")
+          PY
+
+      - name: Commit updated data artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --staged --quiet; then
+            echo "No changes in data/ to commit."
+            exit 0
+          fi
+          git commit -m "chore(data): curate partner games and rebuild index"
+          git pull --rebase origin dev-testing
+          git push origin HEAD:dev-testing
