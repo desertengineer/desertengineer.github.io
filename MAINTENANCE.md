@@ -10,7 +10,7 @@ Last full audit: 2026-12-27. Keep this file updated whenever architecture or con
 - **Hosting**: GitHub Pages, custom domain `bekeiratsoftwares.com` (CNAME file present).
 - **Stack**: pure static HTML + Tailwind CSS (CDN) + Font Awesome + vanilla JS. No build system.
 - **Two game sources**:
-  - **Third-party catalogs**: `data/all.json` + day files `data/all_1..7.json` (GameMonetize / Playgama / GamePix / Y8 schemas), plus `data/game_index.json` (id → count map used for offline validation).
+  - **Third-party catalogs**: `data/all.json` + day files `data/all_1..7.json` (GameMonetize / Playgama / GamePix / Y8 schemas), plus `data/game_index.json` (game id → day file number, used by `pages/game.html`).
   - **In-house games**: dedicated system described below.
 
 ---
@@ -83,7 +83,7 @@ When hand-editing `index.html`, do not disturb:
   `PRECACHE_PAGES`, `PRECACHE_STATIC`, `PRECACHE_DATA` (`/data/game_index.json`), `PRECACHE_THIRD_PARTY`.
 - GitHub Pages rebuilds within ~1–3 minutes of a merge; **CDN edge caches can serve stale copies
   for up to ~10 minutes** — verify deploys with a cache-busting query string or an independent fetcher.
-- Branch convention for tasks: `vibe/<short-slug>-cc9d73` → draft PR → merge to `main`.
+- Branch convention: work on `dev-testing` (or a feature branch) → pull request → owner reviews and merges to `main`.
 
 ---
 
@@ -143,3 +143,16 @@ Run all of these before merging; they are cheap and have caught every incident s
 4. GeoTrivia screenshots in `BS_Games.json` (currently banner/icon only, no `screenshots[]`).
 5. If a precompiled CSS bundle is ever wanted, **regenerate it fresh** from current sources — do not
    recreate the deleted stale `bundle.min.css`.
+
+---
+
+## 8. Search indexing and AdSense (updated 2027-01-01)
+
+- Partner player pages (`pages/game.html?id=`) use `noindex, follow`. Do not block them in `robots.txt`, or Google cannot see the tag.
+- Guides in `games/` and in-house game pages stay indexable.
+- Search Console export of 2027-01-01: 477 addresses crawled but not indexed (476 were player pages); 16 not found (mostly old, malformed share links).
+- AdSense review: rejected for "Low value content". Expand the guides and own-game pages before requesting a new review.
+- Open: confirm Google reports player pages as excluded by `noindex`.
+- Open: add in-house detail pages (`pages/bs-game.html?id=BS###`) to `sitemap.xml`.
+- Open: `js/index.js` encodes `current_game_data` twice, so the player ignores it.
+- Open: `js/index.js` shows made-up games if the catalog fails to load.
