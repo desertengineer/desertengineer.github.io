@@ -1989,13 +1989,6 @@
         window.addEventListener('NO_FILL', function (event) {
             console.log('No fill for slot:', event.detail.slotId);
         });
-        window.addEventListener('load', function () {
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function (err) {
-                    console.warn('[SW] Registration failed:', err);
-                });
-            }
-        });
     </script>
     <script src="./js/register-sw.js"></script>
     <script type="module"
