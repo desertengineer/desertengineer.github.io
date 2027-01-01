@@ -12,7 +12,7 @@
  * with "Cache-Control: no-cache", and register it with updateViaCache:'none'.
  */
 
-const VERSION = 'v20270101-noindex';
+const VERSION = 'v20270101-player';
 const STATIC_CACHE = `bk-static-${VERSION}`;
 const PAGES_CACHE = `bk-pages-${VERSION}`;
 const DATA_CACHE = `bk-data-${VERSION}`;
@@ -327,7 +327,7 @@ async function handleStatic(event, allowOpaque) {
         })
         .catch(() => null);
 
-    if (cached) {
+    if (cached && !(cached.type === 'opaque' && req.mode === 'cors')) {
         event.waitUntil(refresh); // update in the background
         return cached;
     }

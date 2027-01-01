@@ -252,6 +252,9 @@
                 }
             }
 
+            // A saved copy without a game address is no use: look the game up again
+            if (gameData && !gameData.play) gameData = null;
+
             // 3. Find the daily file that holds this game, then try the full catalog
             if (!gameData && gameId) {
                 let day = null;
@@ -272,7 +275,7 @@
                             title: found.Title || found.title || 'Game',
                             description: found.Description || found.description || '',
                             instructions: found.Instructions || found.instructions || '',
-                            play: found.Play || found.play || found.Url || found.url || '',
+                            play: found.Play || found.play || found.Url || found.url || found.sourceEmbedUrl || '',
                             category: found.Category || found.category || 'Arcade',
                             tags: String(found.Tags || '').split(',').map(t => t.trim()).filter(Boolean)
                         };
@@ -315,7 +318,7 @@
                 document.getElementById('game-tags-badge').textContent = game.tags.map(t => `#${t}`).join(' ');
             }
 
-            const playUrl = game.play || game.url || '';
+            const playUrl = game.play || '';
             const playerContainer = document.getElementById('player-container');
 
             if (playUrl && playUrl !== '#') {
