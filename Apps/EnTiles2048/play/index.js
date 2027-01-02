@@ -224,7 +224,7 @@ function checkGameState() {
     if (won && !gameWon) {
         gameWon = true;
         showMessage("You Win!", "You reached 2048! Keep playing to increase your score.");
-    } else if (!hasZero && !canMerge && !gameWon) {
+    } else if (!hasZero && !canMerge) {
         gameLost = true;
         showMessage("Game Over!", "No more moves available.");
     }
@@ -249,7 +249,10 @@ function hideMessage() {
 // Event Listeners
 newGameBtn.addEventListener('click', () => playWithBreak('new-game', initGame));
 overlayNewGameBtn.addEventListener('click', () => playWithBreak('new-game', initGame));
-continueBtn.addEventListener('click', hideMessage);
+continueBtn.addEventListener('click', () => {
+    hideMessage();
+    checkGameState(); // the winning move may also have filled the board
+});
 
 const iconSoundOn = document.getElementById('icon-sound-on');
 const iconSoundOff = document.getElementById('icon-sound-off');
@@ -325,6 +328,7 @@ document.querySelectorAll('.undo-btn').forEach((btn) => btn.addEventListener('cl
         score = lastState.score;
         lastState = null;
         gameLost = false;
+        gameWon = board.some(row => row.some(val => val >= 2048));
         hideMessage();
         updateScore();
         renderBoard([]);
