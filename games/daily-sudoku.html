@@ -29,12 +29,35 @@
     <p><a class="play" href="/pages/game.html?id=GDdd9701cd84da40699cdc404645f29c1f">Play Daily Sudoku</a></p>
     <h2>How to play</h2>
     <ol>
+        <li>The grid has 81 squares, split into nine 3×3 boxes. Some numbers are already filled in.</li>
         <li>Fill every empty square with a number from 1 to 9.</li>
         <li>No number may repeat in a row, a column or a 3×3 box.</li>
         <li>The puzzle is solved when the whole grid follows that rule.</li>
     </ol>
-    <h2>Tip</h2>
-    <p>Start with the row, column or box that has the fewest gaps. Guessing early usually costs more time than it saves.</p>
+    <h2>Solving techniques</h2>
+    <h3>1. Finish the fullest areas</h3>
+    <p>Start with the row, column or box that has the fewest gaps. Suppose a row already holds 1, 2, 3, 4, 6, 7 and 8. Its two empty squares must take 5 and 9. If the column through one of them already has a 9, that square is 5, and the other is 9.</p>
+    <h3>2. Scan one number at a time</h3>
+    <p>Pick a number and look for boxes that still need it. Rule out every square whose row or column already has that number. If only one square is left in the box, the number goes there.</p>
+    <p>For example, the top left box needs a 7. The top two rows already have a 7, and so do the left two columns. The only possible place is the third square of the third row, as long as it is empty.</p>
+    <h3>3. List the candidates</h3>
+    <p>When scanning stops helping, write down the numbers each empty square could still take, on paper if you like. A square with only one candidate is solved. Also check whether a number appears as a candidate only once in a row, column or box: it belongs there.</p>
+    <h3>4. Look for pairs</h3>
+    <p>If two squares in the same row can only be 2 or 8, those two numbers are taken by that pair. Remove 2 and 8 from the other squares in the row. The same works in a column or a box.</p>
+    <h2>Common mistakes</h2>
+    <ul>
+        <li>Checking the row and column but forgetting the 3×3 box.</li>
+        <li>Guessing when two numbers both seem to fit. Solve somewhere else and come back.</li>
+        <li>Keeping old candidates after placing a number. Remove it from that row, column and box straight away.</li>
+    </ul>
+    <h2>Questions</h2>
+    <h3>Do I need to be good at maths?</h3>
+    <p>No. The digits work as symbols, and you never add or multiply them.</p>
+    <h3>Where should a beginner start?</h3>
+    <p>Use the first two techniques. Move on to candidates and pairs when you get stuck.</p>
+    <h3>What if I find a repeated number?</h3>
+    <p>At least one of the two is wrong. Check the numbers you entered most recently, especially any you guessed.</p>
+    <p><a class="play" href="/pages/game.html?id=GDdd9701cd84da40699cdc404645f29c1f">Play Daily Sudoku</a></p>
     <footer><p><a href="/privacy/">Privacy policy</a> · <a href="/pages/contacts.html">Contact</a></p></footer>
 </body>
 </html>
