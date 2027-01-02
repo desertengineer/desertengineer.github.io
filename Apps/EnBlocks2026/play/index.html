@@ -1685,15 +1685,6 @@
 
             <div class="flex flex-col gap-2">
                 <div class="flex justify-between text-lg sm:text-xl bold-stroke text-blue-200">
-                    <span><i class="fa-solid fa-music" aria-hidden="true"></i> Music</span>
-                    <span id="music-val" class="english-stroke">50%</span>
-                </div>
-                <input type="range" id="music-slider" class="w-full cursor-pointer" min="0" max="100" value="50" aria-label="Music volume"
-                    aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-            </div>
-
-            <div class="flex flex-col gap-2">
-                <div class="flex justify-between text-lg sm:text-xl bold-stroke text-blue-200">
                     <span><i class="fa-solid fa-volume-high" aria-hidden="true"></i> SFX</span>
                     <span id="sfx-val" class="english-stroke">80%</span>
                 </div>
@@ -2002,7 +1993,6 @@
         let hoverGridY = -1;
         let boardCellSize = 0;
 
-        let musicVol = 0.5;
         let sfxVol = 0.8;
 
         // ==========================================
@@ -2064,7 +2054,13 @@
         // ==========================================
         function confirmReset() { document.getElementById('reset-confirm-screen').classList.remove('hidden-screen'); }
         function cancelReset() { document.getElementById('reset-confirm-screen').classList.add('hidden-screen'); }
-        function executeReset() { localStorage.clear(); location.reload(); }
+        function executeReset() {
+            // Remove only this game's data; other games share the same domain
+            Object.keys(localStorage)
+                .filter(key => key.startsWith('Blitz'))
+                .forEach(key => localStorage.removeItem(key));
+            location.reload();
+        }
 
         // ==========================================
         // UI Navigation
@@ -2087,11 +2083,6 @@
         function openRobotMenu() { document.getElementById('start-screen').classList.add('hidden-screen'); document.getElementById('robot-menu').classList.remove('hidden-screen'); }
         function closeRobotMenu() { document.getElementById('robot-menu').classList.add('hidden-screen'); document.getElementById('start-screen').classList.remove('hidden-screen'); }
 
-        document.getElementById('music-slider').addEventListener('input', (e) => {
-            musicVol = e.target.value / 100;
-            document.getElementById('music-val').innerText = `${e.target.value}%`;
-            e.target.setAttribute('aria-valuenow', e.target.value);
-        });
         document.getElementById('sfx-slider').addEventListener('input', (e) => {
             sfxVol = e.target.value / 100;
             document.getElementById('sfx-val').innerText = `${e.target.value}%`;
